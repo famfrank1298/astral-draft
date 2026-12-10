@@ -1,0 +1,43 @@
+{
+  "name": "astral-draft",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Blue-and-gold anime squad drafting game and installable PWA with Shonen roster expansion, custom pool selection, Daily Draft, and 1v1 multiplayer.",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run validate:data && tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "validate:data": "node scripts/validate-dataset.mjs"
+  },
+  "dependencies": {
+    "framer-motion": "15.0.2",
+    "lucide-react": "1.89.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "jsdom": "31.1.0",
+    "sharp": "0.35.6",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vite": "8.4.2",
+    "vite-plugin-pwa": "2.0.0",
+    "vitest": "5.1.2",
+    "workbox-window": "7.4.1"
+  }
+}
