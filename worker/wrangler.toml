@@ -1,0 +1,13 @@
+name = "animaestro-multiplayer"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+
+[durable_objects]
+bindings = [
+  { name = "DRAFT_ROOM", class_name = "DraftRoom" },
+  { name = "MATCHMAKER", class_name = "Matchmaker" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DraftRoom", "Matchmaker"]

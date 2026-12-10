@@ -1,0 +1,57 @@
+:root {
+  /* Surfaces (Deep Navy -> Royal Sapphire) */
+  --bg-abyss: #050914;
+  --bg-navy: #0a1229;
+  --bg-royal: #101d42;
+  --bg-elevated: #142452;
+  --bg-hover: #1b316e;
+  --bg-glass: rgba(10, 18, 41, 0.82);
+
+  /* Borders */
+  --border-subtle: rgba(147, 197, 253, 0.16);
+  --border-strong: rgba(147, 197, 253, 0.32);
+  --border-gold: rgba(245, 196, 81, 0.45);
+  --border-gold-strong: rgba(253, 230, 138, 0.8);
+
+  /* Gold Accents & Gradients */
+  --gold-300: #fde68a;
+  --gold-400: #f5c451;
+  --gold-500: #d99b26;
+  --gold-600: #b47812;
+  --gold-gradient: linear-gradient(135deg, #fde68a 0%, #f5c451 50%, #c88412 100%);
+  --royal-gradient: linear-gradient(135deg, #101d42 0%, #1e3a8a 100%);
+
+  /* Text (WCAG AA+ on #050914 / #0a1229) */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-on-gold: #071026;
+
+  /* Semantic */
+  --semantic-success: #34d399;
+  --semantic-warning: #fbbf24;
+  --semantic-danger: #fb7185;
+  --semantic-info: #38bdf8;
+
+  /* Typography */
+  --font-display: "Cinzel", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+
+  /* Shadows & Glows */
+  --shadow-card: 0 12px 32px -8px rgba(2, 6, 23, 0.72);
+  --glow-gold: 0 0 28px rgba(245, 196, 81, 0.28);
+  --glow-sapphire: 0 0 32px rgba(56, 189, 248, 0.2);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-base: 260ms;
+  --duration-slow: 450ms;
+}
