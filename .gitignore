@@ -18,8 +18,9 @@ coverage/
 playwright-report/
 test-results/
 
-# Cloudflare Wrangler
+# Cloudflare Wrangler & Vercel
 .wrangler/
+.vercel/
 
 # Logs & OS
 *.log
