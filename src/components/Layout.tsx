@@ -7,6 +7,7 @@ import {
   ListFilter,
   MessageSquarePlus,
   RefreshCw,
+  Scale,
   Share,
   Volume2,
   VolumeX,
@@ -121,7 +122,8 @@ export function Layout({ children }: { children: ReactNode }) {
   const totalChars = allCharacters.length || 921;
   const navItems = [
     { to: "/games", label: "Play", icon: Gamepad2 },
-    { to: "/select/solo", label: "Anime Pool", icon: ListFilter },
+    { to: "/select/solo", label: "Pool", icon: ListFilter },
+    { to: "/scoring", label: "Scoring", icon: Scale },
   ];
 
   return (
@@ -164,7 +166,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-amber-300" aria-hidden="true" />
-                  <span>{item.to === "/select/solo" ? "Pool" : item.label}</span>
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
@@ -264,6 +266,13 @@ export function Layout({ children }: { children: ReactNode }) {
               <MessageSquarePlus className="h-3.5 w-3.5" />
               Send Feedback
             </button>
+            <Link
+              to="/scoring"
+              onClick={() => playClickSfx()}
+              className="underline decoration-amber-400/40 text-amber-200/90 hover:text-amber-200"
+            >
+              Scoring Guide
+            </Link>
             <button
               type="button"
               onClick={() => setShowPwaModal(true)}

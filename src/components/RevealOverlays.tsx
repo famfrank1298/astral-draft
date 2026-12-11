@@ -1,5 +1,6 @@
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { Sparkles, X, Zap } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Scale, Sparkles, X, Zap } from "lucide-react";
 import type { Character, DraftPick, DynamicDuoTier } from "../types/game.ts";
 import { CORE_POSITIONS, CORE_POSITION_DESCRIPTIONS } from "../engine/positions.ts";
 import { FourStarOrb } from "./FourStarOrb.tsx";
@@ -242,6 +243,16 @@ export function HowToPlayModal({
                 </div>
               ))}
             </div>
+          </div>
+          <div className="pt-1 flex justify-end">
+            <Link
+              to="/scoring"
+              onClick={onClose}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-2 text-xs font-extrabold text-amber-200 hover:bg-amber-400/20"
+            >
+              <Scale className="h-3.5 w-3.5" />
+              <span>How Stats &amp; Ratings Work</span>
+            </Link>
           </div>
         </div>
       </div>

@@ -53,13 +53,13 @@ export function validatePoolSize(
     return {
       valid: false,
       minimum,
-      reason: `Select at least ${minimum} characters to start ${
+      reason: `Select at least 1 anime series to start ${
         mode === "multiplayer"
-          ? "Multiplayer (9 positions + 1 reroll)"
+          ? "Multiplayer"
           : mode === "solo"
-          ? "Solo Draft (8 positions + 1 Fate Rewrite)"
-          : "Daily Draft (8 positions)"
-      }. Currently selected: ${poolSize}.`,
+          ? "Solo Draft"
+          : "Daily Draft"
+      }.`,
     };
   }
   return { valid: true, minimum };

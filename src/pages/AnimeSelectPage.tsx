@@ -79,7 +79,6 @@ function AnimeSelectInner() {
   const [categoryFilter, setCategoryFilter] =
     useState<(typeof CATEGORIES)[number]>("All");
   const [eraFilter, setEraFilter] = useState<(typeof ERAS)[number]>("All");
-  const [sortBy, setSortBy] = useState<"alpha" | "chars">("alpha");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [collapsedCats, setCollapsedCats] = useState<Record<string, boolean>>({});
   const [toast, setToast] = useState<string | null>(null);
@@ -109,13 +108,8 @@ function AnimeSelectInner() {
       return true;
     });
 
-    return [...list].sort((a, b) => {
-      if (sortBy === "chars" && b.characterCount !== a.characterCount) {
-        return b.characterCount - a.characterCount;
-      }
-      return a.title.localeCompare(b.title);
-    });
-  }, [allAnime, query, categoryFilter, eraFilter, sortBy]);
+    return [...list].sort((a, b) => a.title.localeCompare(b.title));
+  }, [allAnime, query, categoryFilter, eraFilter]);
 
   // Group by category for clean collapsible mobile sections
   const grouped = useMemo(() => {
@@ -167,8 +161,7 @@ function AnimeSelectInner() {
             Select Anime for {modeLabel}
           </h1>
           <p className="mt-1.5 text-xs sm:text-sm text-slate-300">
-            Characters will be drawn exclusively from your checked series. Expanded
-            catalog includes 25 Shonen anime (top 10 characters each).
+            Characters will be drawn exclusively from your checked series.
           </p>
         </div>
 
@@ -313,18 +306,6 @@ function AnimeSelectInner() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-1.5 text-slate-300">
-                <span>Sort:</span>
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as "alpha" | "chars")}
-                  className="min-h-[34px] rounded-lg border border-blue-300/20 bg-[#0A1229] px-2.5 text-xs font-bold text-white"
-                >
-                  <option value="alpha">A → Z</option>
-                  <option value="chars">Most Characters</option>
-                </select>
-              </label>
-
               {filteredAnime.length < allAnime.length && (
                 <button
                   type="button"
@@ -473,17 +454,7 @@ function AnimeSelectInner() {
                               {anime.title}
                             </p>
                             <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-300">
-                              <span className="font-mono-num text-amber-200/90 font-semibold">
-                                {anime.characterCount}{" "}
-                                {anime.characterCount === 1 ? "char" : "chars"}
-                              </span>
-                              <span>•</span>
                               <span>{anime.era.split(" ")[0]}</span>
-                              {anime.source === "expanded" && (
-                                <span className="rounded bg-sky-400/15 px-1.5 py-0.2 text-[10px] font-bold text-sky-200">
-                                  New Shonen
-                                </span>
-                              )}
                             </div>
                           </div>
 
@@ -513,11 +484,7 @@ function AnimeSelectInner() {
           <div>
             <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-white">
               <span className="font-mono-num text-amber-300">
-                {selectedAnimeIds.length} anime
-              </span>
-              <span className="text-slate-400">•</span>
-              <span className="font-mono-num text-sky-200">
-                {selectedPoolCharacters.length} characters in pool
+                {selectedAnimeIds.length} anime selected
               </span>
             </div>
             {!poolCheck.valid && (

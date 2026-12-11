@@ -7,6 +7,7 @@ import type { DatasetFile } from "../types/game.ts";
 import { DraftConfigProvider } from "../context/DraftConfigContext.tsx";
 import { AnimeSelectPage } from "../pages/AnimeSelectPage.tsx";
 import { SoloDraftPage } from "../pages/SoloDraftPage.tsx";
+import { ScoringPage } from "../pages/ScoringPage.tsx";
 import { FourStarOrb } from "../components/FourStarOrb.tsx";
 import { CharacterCard } from "../components/CharacterCard.tsx";
 import { FeedbackModal } from "../components/FeedbackModal.tsx";
@@ -47,10 +48,15 @@ describe("UI flows", () => {
     const startBtn = screen.getByRole("button", { name: /Start Solo Draft/i });
     expect(startBtn).not.toBeDisabled();
 
+    // Does not show per-anime char counts, char-count sort, or pool char totals
+    expect(screen.queryByText(/\b\d+\s+chars?\b/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Most Characters/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/characters in pool/i)).not.toBeInTheDocument();
+
     // Clear all -> disables Start button with pool warning
     fireEvent.click(screen.getByRole("button", { name: /Clear All/i }));
     expect(startBtn).toBeDisabled();
-    expect(screen.getByText(/Select at least 9 characters/i)).toBeInTheDocument();
+    expect(screen.getByText(/Select at least 1 anime series/i)).toBeInTheDocument();
 
     // Search and toggle Haikyu!! (10 chars) -> enables Start button
     const search = screen.getByLabelText("Search anime series");
@@ -138,5 +144,27 @@ describe("UI flows", () => {
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     vi.unstubAllGlobals();
+  });
+
+  it("renders ScoringPage rating philosophy without exposing hidden Ultra rosters", () => {
+    render(
+      <DraftConfigProvider initialDataset={typedDataset}>
+        <MemoryRouter initialEntries={["/scoring"]}>
+          <Routes>
+            <Route path="/scoring" element={<ScoringPage />} />
+          </Routes>
+        </MemoryRouter>
+      </DraftConfigProvider>
+    );
+
+    expect(
+      screen.getByRole("heading", { name: /How Characters Are Rated/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /In-Universe Scaling/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Leadership" })
+    ).toBeInTheDocument();
   });
 });

@@ -31,6 +31,11 @@ const MultiplayerPage = lazy(() =>
     default: m.MultiplayerPage,
   }))
 );
+const ScoringPage = lazy(() =>
+  import("./pages/ScoringPage.tsx").then((m) => ({
+    default: m.ScoringPage,
+  }))
+);
 
 function RouteFallback() {
   return (
@@ -69,6 +74,7 @@ export default function App() {
                 path="/games/draft/multiplayer"
                 element={<MultiplayerPage />}
               />
+              <Route path="/scoring" element={<ScoringPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>

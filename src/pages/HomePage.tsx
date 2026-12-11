@@ -22,19 +22,17 @@ export function HomePage() {
     hasSavedDefaults,
     applySavedDefaults,
     selectedAnimeIds,
-    selectedPoolCharacters,
   } = useDraftConfig();
 
   const totalAnimeCount = datasetReady ? allAnime.length : 80;
   const totalCharCount = datasetReady ? allCharacters.length : 921;
   const activeAnimeCount = datasetReady ? selectedAnimeIds.length : 80;
-  const activeCharCount = datasetReady ? selectedPoolCharacters.length : 921;
 
   const steps = [
     {
       num: "01",
       title: "Curate Pool",
-      desc: "Filter across 80 anime (each with 10+ prominent characters), or load your saved defaults.",
+      desc: "Filter across 80 anime series by category or era, or load your saved defaults.",
     },
     {
       num: "02",
@@ -141,7 +139,7 @@ export function HomePage() {
                 <ListFilter className="h-3.5 w-3.5 text-amber-300" />
                 Active pool:{" "}
                 <strong className="text-amber-200 font-mono-num">
-                  {activeAnimeCount} anime / {activeCharCount} chars
+                  {activeAnimeCount} anime
                 </strong>
               </span>
               {hasSavedDefaults && (
