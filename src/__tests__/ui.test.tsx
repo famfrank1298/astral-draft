@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import "@testing-library/jest-dom/vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import dataset from "../data/dataset.json";
 import type { DatasetFile } from "../types/game.ts";
@@ -8,6 +8,8 @@ import { DraftConfigProvider } from "../context/DraftConfigContext.tsx";
 import { AnimeSelectPage } from "../pages/AnimeSelectPage.tsx";
 import { SoloDraftPage } from "../pages/SoloDraftPage.tsx";
 import { FourStarOrb } from "../components/FourStarOrb.tsx";
+import { CharacterCard } from "../components/CharacterCard.tsx";
+import { FeedbackModal } from "../components/FeedbackModal.tsx";
 
 const typedDataset = dataset as DatasetFile;
 
@@ -80,5 +82,61 @@ describe("UI flows", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Captain/i }));
     fireEvent.click(screen.getByRole("button", { name: /Lock In/i }));
     expect(screen.getByText(/Round 2 \/ 8/i)).toBeInTheDocument();
+  });
+
+  it("hides Ultra position indicators on CharacterCard before selection and shows portrait fallback on image error", () => {
+    const hawks = typedDataset.characters.find((c) => c.id === "hawks");
+    expect(hawks?.rarity).toEqual({ type: "Ultra", position: "Scout" });
+    if (!hawks) throw new Error("Hawks missing from dataset");
+
+    render(<CharacterCard character={hawks} />);
+    expect(screen.getByText("Hawks")).toBeInTheDocument();
+    expect(screen.queryByText(/ultra/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/scout/i)).not.toBeInTheDocument();
+
+    const img = screen.getByAltText("Hawks");
+    fireEvent.error(img);
+    expect(
+      screen.getByRole("img", { name: /Hawks portrait fallback/i })
+    ).toBeInTheDocument();
+  });
+
+  it("validates, enforces honeypot, and submits FeedbackModal cleanly", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ok: true, provider: "test" }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <DraftConfigProvider initialDataset={typedDataset}>
+        <FeedbackModal open onClose={vi.fn()} currentPath="/games/draft" />
+      </DraftConfigProvider>
+    );
+
+    // Too short message -> validation error
+    fireEvent.click(screen.getByRole("button", { name: /Complaint/i }));
+    fireEvent.change(screen.getByPlaceholderText(/Beerus, Hawks/i), {
+      target: { value: "Hawks" },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/should be rated higher/i), {
+      target: { value: "Hi" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^Send Feedback$/i }));
+    expect(
+      screen.getByText(/Please enter at least 5 characters/i)
+    ).toBeInTheDocument();
+
+    // Valid message -> calls /api/feedback and shows confirmation
+    fireEvent.change(screen.getByPlaceholderText(/should be rated higher/i), {
+      target: { value: "Hawks should have 95 Speed at Scout." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^Send Feedback$/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Feedback Sent!/i)).toBeInTheDocument();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
   });
 });

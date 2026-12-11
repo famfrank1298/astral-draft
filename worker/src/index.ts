@@ -3,11 +3,17 @@ import { DurableObject } from "cloudflare:workers";
 export interface Env {
   DRAFT_ROOM: DurableObjectNamespace<DraftRoom>;
   MATCHMAKER: DurableObjectNamespace<Matchmaker>;
+  RESEND_API_KEY?: string;
+  WEB3FORMS_ACCESS_KEY?: string;
+  FEEDBACK_TO_EMAIL?: string;
+  FEEDBACK_FROM_EMAIL?: string;
 }
 
 const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const ROOM_TTL_MS = 30 * 60 * 1000;
+const ALLOWED_FEEDBACK_TYPES = new Set(["Suggestion", "Feedback", "Complaint"]);
 
-function generateRoomCode(len = 6): string {
+function generateRoomCode(len = 5): string {
   let code = "";
   for (let i = 0; i < len; i++) {
     code += ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)];
@@ -21,6 +27,151 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
+const feedbackIpHits = new Map<string, number[]>();
+
+async function handleWorkerFeedback(request: Request, env: Env): Promise<Response> {
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!body) {
+    return Response.json({ error: "Invalid JSON payload." }, { status: 400, headers: corsHeaders });
+  }
+  if (typeof body.website === "string" && body.website.trim().length > 0) {
+    return Response.json({ error: "Spam check triggered." }, { status: 400, headers: corsHeaders });
+  }
+  if (typeof body.openedAt === "number" && Date.now() - body.openedAt < 1000) {
+    return Response.json(
+      { error: "Submitted too quickly. Please try again." },
+      { status: 400, headers: corsHeaders }
+    );
+  }
+
+  const type = typeof body.type === "string" ? body.type.trim() : "";
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  const characterName =
+    typeof body.characterName === "string" ? body.characterName.trim().slice(0, 80) : "";
+  const page = typeof body.page === "string" ? body.page.trim().slice(0, 120) : "/";
+
+  if (!ALLOWED_FEEDBACK_TYPES.has(type)) {
+    return Response.json({ error: "Select a valid feedback type." }, { status: 400, headers: corsHeaders });
+  }
+  if (message.length < 5 || message.length > 1500) {
+    return Response.json(
+      { error: "Message must be between 5 and 1500 characters." },
+      { status: 400, headers: corsHeaders }
+    );
+  }
+
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const now = Date.now();
+  const recent = (feedbackIpHits.get(ip) ?? []).filter((t) => now - t < 10 * 60 * 1000);
+  if (recent.length > 0 && now - recent[recent.length - 1] < 15 * 1000) {
+    return Response.json(
+      { error: "Please wait a few seconds before sending another message." },
+      { status: 429, headers: corsHeaders }
+    );
+  }
+  if (recent.length >= 5) {
+    return Response.json(
+      { error: "Too many submissions. Please try again later." },
+      { status: 429, headers: corsHeaders }
+    );
+  }
+  recent.push(now);
+  feedbackIpHits.set(ip, recent);
+
+  const toEmail = env.FEEDBACK_TO_EMAIL || "famfrankai@gmail.com";
+  const subject = `[Animaestro ${type}]${characterName ? ` ${characterName}` : ""}`;
+  const textBody = [
+    `Feedback Type: ${type}`,
+    `Character: ${characterName || "(none specified)"}`,
+    `Page: ${page}`,
+    `Submitted At: ${new Date().toISOString()}`,
+    "",
+    message,
+  ].join("\n");
+
+  if (env.RESEND_API_KEY) {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: env.FEEDBACK_FROM_EMAIL || "Animaestro <onboarding@resend.dev>",
+        to: [toEmail],
+        subject,
+        text: textBody,
+      }),
+    });
+    if (!r.ok) {
+      return Response.json(
+        { error: `Email delivery failed (${r.status}).` },
+        { status: 502, headers: corsHeaders }
+      );
+    }
+    return Response.json({ ok: true, provider: "resend" }, { headers: corsHeaders });
+  }
+
+  if (env.WEB3FORMS_ACCESS_KEY) {
+    const r = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        access_key: env.WEB3FORMS_ACCESS_KEY,
+        subject,
+        from_name: "Animaestro Player Feedback",
+        type,
+        character_name: characterName || "None",
+        page,
+        message,
+      }),
+    });
+    const data = (await r.json().catch(() => ({}))) as { success?: boolean; message?: string };
+    if (!r.ok || !data.success) {
+      return Response.json(
+        { error: data.message || "Email form relay failed." },
+        { status: 502, headers: corsHeaders }
+      );
+    }
+    return Response.json({ ok: true, provider: "web3forms" }, { headers: corsHeaders });
+  }
+
+  const origin = request.headers.get("Origin") || "https://animaestro-fun.vercel.app";
+  const r = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(toEmail)}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Origin: origin,
+      Referer: `${origin}/`,
+    },
+    body: JSON.stringify({
+      _subject: subject,
+      _template: "table",
+      type,
+      characterName: characterName || "(none)",
+      page,
+      message,
+    }),
+  });
+  const data = (await r.json().catch(() => ({}))) as {
+    success?: boolean | string;
+    message?: string;
+  };
+  const ok = data.success === true || data.success === "true";
+  if (!r.ok || !ok) {
+    return Response.json(
+      {
+        error:
+          data.message ||
+          "Feedback email service requires one-time activation or server key configuration.",
+      },
+      { status: 503, headers: corsHeaders }
+    );
+  }
+  return Response.json({ ok: true, provider: "formsubmit" }, { headers: corsHeaders });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     if (request.method === "OPTIONS") {
@@ -28,20 +179,33 @@ export default {
     }
 
     const url = new URL(request.url);
-    if (url.pathname === "/health") {
+    if (url.pathname === "/health" || url.pathname === "/api/health") {
       return Response.json({ ok: true, service: "animaestro-multiplayer" }, { headers: corsHeaders });
     }
 
+    if (url.pathname === "/api/feedback" && request.method === "POST") {
+      return handleWorkerFeedback(request, env);
+    }
+
     if (url.pathname === "/api/rooms" && request.method === "POST") {
-      const code = generateRoomCode();
+      const code = generateRoomCode(5);
       const id = env.DRAFT_ROOM.idFromName(code);
       const stub = env.DRAFT_ROOM.get(id);
       const body = await request.json().catch(() => ({}));
-      await stub.fetch("https://room/init", {
+      const initRes = await stub.fetch("https://room/init", {
         method: "POST",
         body: JSON.stringify({ code, ...body }),
       });
-      return Response.json({ code }, { headers: corsHeaders });
+      const initData = (await initRes.json().catch(() => ({}))) as { expiresAt?: number };
+      return Response.json({ code, expiresAt: initData.expiresAt }, { headers: corsHeaders });
+    }
+
+    const roomCheckMatch = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]{4,8})$/i);
+    if (roomCheckMatch && request.method === "GET") {
+      const code = roomCheckMatch[1].toUpperCase();
+      const id = env.DRAFT_ROOM.idFromName(code);
+      const uid = url.searchParams.get("uid") || "";
+      return env.DRAFT_ROOM.get(id).fetch(`https://room/check?uid=${encodeURIComponent(uid)}`);
     }
 
     if (url.pathname === "/ws/matchmake") {
@@ -64,6 +228,8 @@ interface PlayerSnapshot {
   uid: string;
   name: string;
   ready: boolean;
+  connected: boolean;
+  disconnectedAt: number | null;
   powerPositionChoices: string[];
   selectedPowerPosition: string | null;
   ascensionChoices: string[];
@@ -81,6 +247,9 @@ interface PlayerSnapshot {
 
 interface RoomState {
   code: string;
+  initialized: boolean;
+  createdAt: number;
+  expiresAt: number;
   status:
     | "lobby"
     | "power-selection"
@@ -96,6 +265,7 @@ interface RoomState {
   winnerUid: string | null;
   forfeitedByUid: string | null;
   endReason: "normal" | "forfeit" | null;
+  closedReason: string | null;
 }
 
 const POWER_POSITIONS = [
@@ -168,6 +338,8 @@ function createPlayer(uid: string, name: string): PlayerSnapshot {
     uid,
     name,
     ready: false,
+    connected: true,
+    disconnectedAt: null,
     powerPositionChoices: pickThree(POWER_POSITIONS),
     selectedPowerPosition: null,
     ascensionChoices: pickThree(ASCENSIONS),
@@ -196,6 +368,9 @@ export class DraftRoom extends DurableObject<Env> {
       } else {
         this.room = {
           code: "ROOM",
+          initialized: false,
+          createdAt: 0,
+          expiresAt: 0,
           status: "lobby",
           round: 0,
           gameNumber: 1,
@@ -205,6 +380,7 @@ export class DraftRoom extends DurableObject<Env> {
           winnerUid: null,
           forfeitedByUid: null,
           endReason: null,
+          closedReason: null,
         };
       }
     }
@@ -224,6 +400,22 @@ export class DraftRoom extends DurableObject<Env> {
     }
   }
 
+  private async closeAllWithReason(reason: string) {
+    if (!this.room) return;
+    this.room.closedReason = reason;
+    await this.ctx.storage.put("room", this.room);
+    const payload = JSON.stringify({ type: "room_closed", reason });
+    for (const ws of this.sockets.values()) {
+      try {
+        ws.send(payload);
+        ws.close(4010, reason);
+      } catch {
+        // ignore
+      }
+    }
+    this.sockets.clear();
+  }
+
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     const room = await this.ensureLoaded();
@@ -233,12 +425,58 @@ export class DraftRoom extends DurableObject<Env> {
         code?: string;
         selectedAnimeIds?: string[];
       };
-      if (body.code) room.code = body.code.toUpperCase();
-      if (Array.isArray(body.selectedAnimeIds)) {
-        room.selectedAnimeIds = body.selectedAnimeIds;
-      }
+      const now = Date.now();
+      room.code = (body.code || room.code).toUpperCase();
+      room.initialized = true;
+      room.createdAt = now;
+      room.expiresAt = now + ROOM_TTL_MS;
+      room.status = "lobby";
+      room.round = 0;
+      room.gameNumber = 1;
+      room.host = null;
+      room.guest = null;
+      room.winnerUid = null;
+      room.forfeitedByUid = null;
+      room.endReason = null;
+      room.closedReason = null;
+      room.selectedAnimeIds = Array.isArray(body.selectedAnimeIds)
+        ? body.selectedAnimeIds
+        : [];
       await this.ctx.storage.put("room", room);
-      return Response.json({ ok: true });
+      return Response.json({ ok: true, expiresAt: room.expiresAt });
+    }
+
+    if (url.pathname === "/check" && request.method === "GET") {
+      const uid = url.searchParams.get("uid") || "";
+      if (!room.initialized) {
+        return Response.json(
+          { code: "ROOM_NOT_FOUND", error: "Room code not found. Double-check and try again." },
+          { status: 404, headers: corsHeaders }
+        );
+      }
+      if (Date.now() > room.expiresAt || room.closedReason) {
+        return Response.json(
+          { code: "ROOM_EXPIRED", error: room.closedReason || "This room has expired or been closed." },
+          { status: 410, headers: corsHeaders }
+        );
+      }
+      const isExisting = (uid && room.host?.uid === uid) || (uid && room.guest?.uid === uid);
+      if (room.host && room.guest && !isExisting) {
+        return Response.json(
+          { code: "ROOM_FULL", error: "This room is already full (2/2 players)." },
+          { status: 409, headers: corsHeaders }
+        );
+      }
+      return Response.json(
+        {
+          ok: true,
+          code: room.code,
+          status: room.status,
+          hasHost: Boolean(room.host),
+          hasGuest: Boolean(room.guest),
+        },
+        { headers: corsHeaders }
+      );
     }
 
     if (request.headers.get("Upgrade") !== "websocket") {
@@ -246,35 +484,96 @@ export class DraftRoom extends DurableObject<Env> {
     }
 
     const uid = url.searchParams.get("uid") || crypto.randomUUID();
-    const name = (url.searchParams.get("name") || "Challenger").slice(0, 24);
-
-    if (!room.host || room.host.uid === uid) {
-      if (!room.host) room.host = createPlayer(uid, name);
-      else room.host.name = name;
-    } else if (!room.guest || room.guest.uid === uid) {
-      if (!room.guest) room.guest = createPlayer(uid, name);
-      else room.guest.name = name;
-    } else {
-      return new Response("Room is full", { status: 409 });
-    }
+    const name = (url.searchParams.get("name") || "Challenger").trim().slice(0, 24) || "Challenger";
 
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     server.accept();
+
+    if (!room.initialized) {
+      server.send(
+        JSON.stringify({
+          type: "error",
+          code: "ROOM_NOT_FOUND",
+          message: "Room code not found. Double-check the code and try again.",
+        })
+      );
+      server.close(4004, "Room not found");
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
+    if (Date.now() > room.expiresAt || room.closedReason) {
+      server.send(
+        JSON.stringify({
+          type: "error",
+          code: "ROOM_EXPIRED",
+          message: room.closedReason || "This room has expired or been closed.",
+        })
+      );
+      server.close(4010, "Room expired");
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
+    if (!room.host || room.host.uid === uid) {
+      if (!room.host) room.host = createPlayer(uid, name);
+      else {
+        room.host.name = name;
+        room.host.connected = true;
+        room.host.disconnectedAt = null;
+      }
+    } else if (!room.guest || room.guest.uid === uid) {
+      if (!room.guest) room.guest = createPlayer(uid, name);
+      else {
+        room.guest.name = name;
+        room.guest.connected = true;
+        room.guest.disconnectedAt = null;
+      }
+    } else {
+      server.send(
+        JSON.stringify({
+          type: "error",
+          code: "ROOM_FULL",
+          message: "This room is already full (2/2 players).",
+        })
+      );
+      server.close(4009, "Room is full");
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
+    room.expiresAt = Date.now() + ROOM_TTL_MS;
     this.sockets.set(uid, server);
 
+    let explicitlyLeft = false;
+
     server.addEventListener("message", (evt) => {
-      void this.handleMessage(uid, String(evt.data));
+      void this.handleMessage(uid, String(evt.data), () => {
+        explicitlyLeft = true;
+      });
     });
     server.addEventListener("close", () => {
-      this.sockets.delete(uid);
+      if (this.sockets.get(uid) === server) {
+        this.sockets.delete(uid);
+      }
+      if (!explicitlyLeft && this.room && !this.room.closedReason) {
+        const target =
+          this.room.host?.uid === uid
+            ? this.room.host
+            : this.room.guest?.uid === uid
+            ? this.room.guest
+            : null;
+        if (target) {
+          target.connected = false;
+          target.disconnectedAt = Date.now();
+          void this.saveAndBroadcast();
+        }
+      }
     });
 
     await this.saveAndBroadcast();
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  private async handleMessage(uid: string, raw: string) {
+  private async handleMessage(uid: string, raw: string, markLeft: () => void) {
     const room = await this.ensureLoaded();
     let msg: Record<string, unknown>;
     try {
@@ -283,17 +582,54 @@ export class DraftRoom extends DurableObject<Env> {
       return;
     }
 
-    const me =
-      room.host?.uid === uid
-        ? room.host
-        : room.guest?.uid === uid
-        ? room.guest
-        : null;
+    room.expiresAt = Date.now() + ROOM_TTL_MS;
+
+    const isHost = room.host?.uid === uid;
+    const me = isHost ? room.host : room.guest?.uid === uid ? room.guest : null;
     if (!me) return;
 
     switch (msg.type) {
+      case "leave": {
+        markLeft();
+        const ws = this.sockets.get(uid);
+        this.sockets.delete(uid);
+        if (isHost) {
+          if (room.status === "lobby" || room.status === "complete") {
+            await this.closeAllWithReason("Host left the room.");
+          } else {
+            room.status = "complete";
+            room.endReason = "forfeit";
+            room.forfeitedByUid = uid;
+            room.winnerUid = room.guest?.uid ?? null;
+            me.connected = false;
+            await this.saveAndBroadcast();
+          }
+        } else {
+          if (room.status === "lobby") {
+            room.guest = null;
+            if (room.host) room.host.ready = false;
+            await this.saveAndBroadcast();
+          } else if (room.status !== "complete") {
+            room.status = "complete";
+            room.endReason = "forfeit";
+            room.forfeitedByUid = uid;
+            room.winnerUid = room.host?.uid ?? null;
+            me.connected = false;
+            await this.saveAndBroadcast();
+          } else {
+            room.guest = null;
+            await this.saveAndBroadcast();
+          }
+        }
+        try {
+          ws?.close(1000, "Left room");
+        } catch {
+          // ignore
+        }
+        return;
+      }
       case "set_pool": {
-        if (room.status === "lobby" && room.host?.uid === uid && Array.isArray(msg.selectedAnimeIds)) {
+        if (room.status === "lobby" && isHost && Array.isArray(msg.selectedAnimeIds)) {
           room.selectedAnimeIds = msg.selectedAnimeIds as string[];
         }
         break;
@@ -412,6 +748,8 @@ export class DraftRoom extends DurableObject<Env> {
         if (room.host?.rematchRequested && room.guest?.rematchRequested) {
           const h = createPlayer(room.host.uid, room.host.name);
           const g = createPlayer(room.guest.uid, room.guest.name);
+          h.connected = room.host.connected;
+          g.connected = room.guest.connected;
           room.host = h;
           room.guest = g;
           room.status = "power-selection";
@@ -444,7 +782,7 @@ export class Matchmaker extends DurableObject<Env> {
     server.accept();
 
     if (this.waiting && this.waiting.uid !== uid) {
-      const code = generateRoomCode();
+      const code = generateRoomCode(5);
       const first = this.waiting;
       this.waiting = null;
       const roomId = this.env.DRAFT_ROOM.idFromName(code);
@@ -456,7 +794,6 @@ export class Matchmaker extends DurableObject<Env> {
       try {
         first.ws.send(msg);
       } catch {
-        // first disconnected; requeue current
         this.waiting = { uid, ws: server };
         server.send(JSON.stringify({ type: "waiting" }));
         return new Response(null, { status: 101, webSocket: client });

@@ -7,6 +7,7 @@ import {
 } from "../engine/positions.ts";
 import { PositionIcon } from "./PositionIcon.tsx";
 import { getGradeFrameClasses } from "./CharacterCard.tsx";
+import { CharacterPortrait } from "./CharacterPortrait.tsx";
 
 interface PositionSlotCardProps {
   position: DraftPosition;
@@ -47,17 +48,14 @@ export function PositionSlotCard({
 
   if (pick) {
     const frame = getGradeFrameClasses(pick.grade);
-    const imgSrc = `${import.meta.env.BASE_URL}${pick.character.imageUrl}`;
     return (
       <div
         className={`relative flex items-center gap-3 overflow-hidden rounded-2xl border-2 bg-[#0A1229]/95 p-2.5 transition ${frame.border}`}
       >
         <div className="relative h-20 w-15 shrink-0 overflow-hidden rounded-xl border border-blue-300/20 bg-[#101D42]">
-          <img
-            src={imgSrc}
-            alt={pick.character.name}
-            className="h-full w-full object-cover object-top"
-            draggable={false}
+          <CharacterPortrait
+            imageUrl={pick.character.imageUrl}
+            name={pick.character.name}
           />
         </div>
 

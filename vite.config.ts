@@ -10,6 +10,32 @@ const basePath = env?.VITE_APP_BASE_PATH ?? "/";
 
 export default defineConfig({
   base: basePath,
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8787",
+        changeOrigin: true,
+      },
+      "/ws": {
+        target: "ws://127.0.0.1:8787",
+        ws: true,
+        changeOrigin: true,
+      },
+    },
+  },
+  preview: {
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8787",
+        changeOrigin: true,
+      },
+      "/ws": {
+        target: "ws://127.0.0.1:8787",
+        ws: true,
+        changeOrigin: true,
+      },
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -23,7 +49,7 @@ export default defineConfig({
         "icons/icon-maskable-512.png",
       ],
       manifest: {
-        name: "Animaestro — Anime Squad Draft",
+        name: "Animaestro",
         short_name: "Animaestro",
         description:
           "Blue-and-gold anime squad drafting game with Shonen roster filtering, Daily Draft, and 1v1 multiplayer.",

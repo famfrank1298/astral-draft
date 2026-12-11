@@ -4,6 +4,7 @@ import type { Character, DraftPick, DynamicDuoTier } from "../types/game.ts";
 import { CORE_POSITIONS, CORE_POSITION_DESCRIPTIONS } from "../engine/positions.ts";
 import { FourStarOrb } from "./FourStarOrb.tsx";
 import { PositionIcon } from "./PositionIcon.tsx";
+import { CharacterPortrait } from "./CharacterPortrait.tsx";
 
 export interface DuoBannerState {
   tier: DynamicDuoTier;
@@ -44,11 +45,11 @@ export function HighPickOverlay({ pick }: { pick: DraftPick | null }) {
             <h2 className="font-display mt-1 text-3xl font-extrabold bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200 bg-clip-text text-transparent">
               Grade {pick.grade} • {pick.power}
             </h2>
-            <div className="mx-auto mt-4 h-44 w-33 overflow-hidden rounded-2xl border-2 border-amber-300/70 shadow-xl">
-              <img
-                src={`${import.meta.env.BASE_URL}${pick.character.imageUrl}`}
-                alt={pick.character.name}
-                className="h-full w-full object-cover object-top"
+            <div className="relative mx-auto mt-4 h-44 w-33 overflow-hidden rounded-2xl border-2 border-amber-300/70 shadow-xl">
+              <CharacterPortrait
+                imageUrl={pick.character.imageUrl}
+                name={pick.character.name}
+                loading="eager"
               />
             </div>
             <p className="mt-3 text-lg font-extrabold text-white">
@@ -95,11 +96,11 @@ export function DynamicDuoOverlay({ duo }: { duo: DuoBannerState | null }) {
                   key={c.id}
                   className="overflow-hidden rounded-2xl border border-amber-300/50 bg-[#0A1229]"
                 >
-                  <div className="aspect-[3/4] w-full">
-                    <img
-                      src={`${import.meta.env.BASE_URL}${c.imageUrl}`}
-                      alt={c.name}
-                      className="h-full w-full object-cover object-top"
+                  <div className="relative aspect-[3/4] w-full">
+                    <CharacterPortrait
+                      imageUrl={c.imageUrl}
+                      name={c.name}
+                      loading="eager"
                     />
                   </div>
                   <p className="truncate px-2 py-2 text-xs font-extrabold text-white">

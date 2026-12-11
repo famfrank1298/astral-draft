@@ -16,7 +16,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["scripts/**/*.mjs", "vite.config.ts"],
+    files: ["scripts/**/*.mjs", "server/**/*.mjs", "api/**/*.ts", "vite.config.ts"],
     languageOptions: {
       globals: {
         console: "readonly",
@@ -25,6 +25,7 @@ export default tseslint.config(
         URL: "readonly",
         Buffer: "readonly",
         setTimeout: "readonly",
+        setInterval: "readonly",
       },
     },
   }

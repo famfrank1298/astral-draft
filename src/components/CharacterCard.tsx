@@ -1,6 +1,6 @@
-import { useState } from "react";
 import type { Character, PickGrade } from "../types/game.ts";
-import { Sparkles, Zap } from "lucide-react";
+import { Zap } from "lucide-react";
+import { CharacterPortrait } from "./CharacterPortrait.tsx";
 
 const STAT_LABELS: Array<{ key: keyof Character["stats"]; short: string }> = [
   { key: "leadership", short: "LDR" },
@@ -80,9 +80,7 @@ export function CharacterCard({
   onDragStart,
   compact = false,
 }: CharacterCardProps) {
-  const [loaded, setLoaded] = useState(false);
   const frame = getGradeFrameClasses(grade);
-  const imgSrc = `${import.meta.env.BASE_URL}${character.imageUrl}`;
 
   return (
     <div
@@ -98,30 +96,16 @@ export function CharacterCard({
           compact ? "aspect-[4/5]" : "aspect-[3/4]"
         }`}
       >
-        {!loaded && (
-          <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#0F1B3D] via-[#172B63] to-[#0A1229]" />
-        )}
-        <img
-          src={imgSrc}
-          alt={character.name}
-          draggable={false}
-          loading="lazy"
-          decoding="async"
-          onLoad={() => setLoaded(true)}
-          className={`h-full w-full object-cover object-top transition-opacity duration-300 ${
-            loaded ? "opacity-100" : "opacity-0"
-          }`}
+        <CharacterPortrait
+          imageUrl={character.imageUrl}
+          name={character.name}
+          anime={character.anime}
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050914] via-[#050914]/25 to-transparent" />
 
-        {/* Top Badges */}
+        {/* Top Badges (never expose Ultra hint before selection) */}
         <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-1.5">
-          {character.rarity?.type === "Ultra" ? (
-            <span className="inline-flex max-w-[115px] sm:max-w-none items-center gap-1 truncate rounded-full border border-amber-200/80 bg-[#050914]/80 px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-amber-200 backdrop-blur-md">
-              <Sparkles className="h-3 w-3 shrink-0 text-sky-300" />
-              <span className="truncate">Ultra {character.rarity.position}</span>
-            </span>
-          ) : positionLabel ? (
+          {positionLabel ? (
             <span className="max-w-[96px] sm:max-w-none truncate rounded-full border border-blue-300/30 bg-[#050914]/75 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-blue-100 backdrop-blur-md">
               {positionLabel}
             </span>

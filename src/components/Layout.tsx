@@ -5,6 +5,7 @@ import {
   Download,
   Gamepad2,
   ListFilter,
+  MessageSquarePlus,
   RefreshCw,
   Share,
   Volume2,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { FourStarOrb } from "./FourStarOrb.tsx";
+import { FeedbackModal } from "./FeedbackModal.tsx";
 import { useDraftConfig } from "../context/DraftConfigContext.tsx";
 import { playClickSfx } from "../utils/sfx.ts";
 
@@ -37,6 +39,7 @@ export function Layout({ children }: { children: ReactNode }) {
     );
   });
   const [showPwaModal, setShowPwaModal] = useState(false);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [cachingProgress, setCachingProgress] = useState<{
     done: number;
     total: number;
@@ -123,26 +126,23 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh flex flex-col astral-bg text-slate-50">
       <header className="sticky top-0 z-40 safe-top border-b border-blue-300/15 bg-[#050914]/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 px-2.5 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-2 sm:px-6">
           <Link
             to="/"
             onClick={() => playClickSfx()}
-            className="flex shrink-0 items-center gap-1.5 sm:gap-2.5 rounded-xl px-1 py-1 transition hover:opacity-90"
+            className="flex shrink-0 items-center gap-1 sm:gap-2.5 rounded-xl px-0.5 py-1 transition hover:opacity-90"
           >
-            <FourStarOrb size={30} className="shrink-0 sm:h-9 sm:w-9" />
+            <FourStarOrb size={26} className="shrink-0 sm:h-9 sm:w-9" />
             <div className="leading-tight">
-              <span className="font-display block text-[13px] sm:text-lg font-extrabold tracking-normal sm:tracking-wide bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-300 bg-clip-text text-transparent whitespace-nowrap">
+              <span className="font-display block text-[12px] sm:text-lg font-extrabold tracking-normal sm:tracking-wide bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-300 bg-clip-text text-transparent whitespace-nowrap">
                 Animaestro
-              </span>
-              <span className="hidden sm:block text-[10px] font-semibold uppercase tracking-[0.22em] text-blue-300/70">
-                Astral Squad Draft
               </span>
             </div>
           </Link>
 
           <nav
             aria-label="Primary navigation"
-            className="flex shrink-0 items-center gap-1 sm:gap-2.5"
+            className="flex shrink-0 items-center gap-0.5 sm:gap-2.5"
           >
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -170,10 +170,24 @@ export function Layout({ children }: { children: ReactNode }) {
 
             <button
               type="button"
+              onClick={() => {
+                playClickSfx();
+                setShowFeedbackModal(true);
+              }}
+              aria-label="Send feedback"
+              title="Send Feedback"
+              className="inline-flex h-11 w-8 sm:w-auto sm:min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-blue-300/15 bg-blue-950/50 px-1 sm:px-3 text-xs font-bold text-slate-200 transition hover:border-amber-400/40 hover:text-amber-200"
+            >
+              <MessageSquarePlus className="h-4 w-4 shrink-0 text-sky-300" aria-hidden="true" />
+              <span className="hidden sm:inline whitespace-nowrap">Feedback</span>
+            </button>
+
+            <button
+              type="button"
               onClick={toggleSfxMute}
               aria-label={sfxMuted ? "Unmute sound effects" : "Mute sound effects"}
               title={sfxMuted ? "Unmute SFX" : "Mute SFX"}
-              className="inline-flex h-11 w-9 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-blue-300/15 bg-blue-950/50 text-slate-200 transition hover:border-amber-400/40 hover:text-amber-200"
+              className="inline-flex h-11 w-8 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-blue-300/15 bg-blue-950/50 text-slate-200 transition hover:border-amber-400/40 hover:text-amber-200"
             >
               {sfxMuted ? (
                 <VolumeX className="h-4 w-4 text-slate-400" />
@@ -187,7 +201,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={handleInstallClick}
                 aria-label="Install app or manage offline cache"
-                className="inline-flex h-11 w-9 sm:w-auto sm:min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-1.5 sm:px-3 text-xs font-bold text-amber-200 transition hover:bg-amber-400/20"
+                className="inline-flex h-11 w-8 sm:w-auto sm:min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-1 sm:px-3 text-xs font-bold text-amber-200 transition hover:bg-amber-400/20"
               >
                 <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline whitespace-nowrap">
@@ -234,10 +248,21 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2">
             <FourStarOrb size={20} glow={false} />
             <span>
-              <strong className="text-amber-200">Animaestro</strong> — Blue &amp; Gold Anime Squad Draft
+              <strong className="text-amber-200">Animaestro</strong>
             </span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                playClickSfx();
+                setShowFeedbackModal(true);
+              }}
+              className="inline-flex items-center gap-1.5 underline decoration-sky-400/40 text-sky-200 hover:text-amber-200"
+            >
+              <MessageSquarePlus className="h-3.5 w-3.5" />
+              Send Feedback
+            </button>
             <button
               type="button"
               onClick={() => setShowPwaModal(true)}
@@ -251,6 +276,14 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </footer>
+
+      {showFeedbackModal && (
+        <FeedbackModal
+          open
+          onClose={() => setShowFeedbackModal(false)}
+          currentPath={location.pathname}
+        />
+      )}
 
       {/* Install & Offline Cache Modal */}
       {showPwaModal && (

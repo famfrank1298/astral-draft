@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
+  AlertCircle,
+  Check,
   Copy,
   EyeOff,
   Flag,
   History,
+  Link2,
   ListFilter,
+  RefreshCw,
   RotateCcw,
   Shield,
   Sparkles,
@@ -13,6 +17,7 @@ import {
   Trophy,
   Users,
   Wifi,
+  WifiOff,
   Zap,
 } from "lucide-react";
 import { useDraftConfig } from "../context/DraftConfigContext.tsx";
@@ -20,7 +25,11 @@ import {
   CORE_POSITIONS,
   POWER_POSITION_META,
 } from "../engine/positions.ts";
-import { drawRandomUnseenCharacter, validatePoolSize } from "../engine/pool.ts";
+import {
+  drawRandomUnseenCharacter,
+  filterCharactersByAnimeIds,
+  validatePoolSize,
+} from "../engine/pool.ts";
 import {
   ASCENSIONS,
   applyTeamSynergies,
@@ -55,8 +64,40 @@ import {
 const HISTORY_KEY = "animaestro.mp-history.v1";
 const NAME_KEY = "animaestro.mp-name.v1";
 const UID_KEY = "animaestro.mp-uid.v1";
+const ACTIVE_ROOM_KEY = "animaestro.mp-active-room.v1";
 
-const WS_BASE = (import.meta.env.VITE_MULTIPLAYER_WS_URL as string | undefined)?.trim() ?? "";
+function getMultiplayerEndpoints(): {
+  mode: "ws" | "http";
+  httpBase: string;
+  wsBase: string;
+} | null {
+  const envUrl = (
+    import.meta.env.VITE_MULTIPLAYER_WS_URL as string | undefined
+  )?.trim();
+  if (envUrl) {
+    const clean = envUrl.replace(/\/$/, "");
+    return {
+      mode: "ws",
+      httpBase: clean.replace(/^ws/, "http"),
+      wsBase: clean.replace(/^http/, "ws"),
+    };
+  }
+  if (
+    typeof window !== "undefined" &&
+    !window.location.hostname.endsWith("github.io")
+  ) {
+    const isLocalHost =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+    const protoWs = window.location.protocol === "https:" ? "wss:" : "ws:";
+    return {
+      mode: isLocalHost ? "ws" : "http",
+      httpBase: window.location.origin,
+      wsBase: `${protoWs}//${window.location.host}`,
+    };
+  }
+  return null;
+}
 
 interface MatchHistoryEntry {
   id: string;
@@ -114,10 +155,10 @@ function appendHistory(entry: MatchHistoryEntry): MatchHistoryEntry[] {
 
 function getOrCreateUid(): string {
   try {
-    const existing = window.localStorage.getItem(UID_KEY);
+    const existing = window.sessionStorage.getItem(UID_KEY);
     if (existing) return existing;
     const created = crypto.randomUUID();
-    window.localStorage.setItem(UID_KEY, created);
+    window.sessionStorage.setItem(UID_KEY, created);
     return created;
   } catch {
     return "guest-" + Math.random().toString(36).slice(2, 10);
@@ -128,6 +169,8 @@ interface RemotePlayerSnapshot {
   uid: string;
   name: string;
   ready: boolean;
+  connected?: boolean;
+  disconnectedAt?: number | null;
   powerPositionChoices: PowerPosition[];
   selectedPowerPosition: PowerPosition | null;
   ascensionChoices: AscensionId[];
@@ -154,6 +197,8 @@ interface RemoteRoomState {
   winnerUid: string | null;
   forfeitedByUid: string | null;
   endReason: "normal" | "forfeit" | null;
+  closedReason?: string | null;
+  expiresAt?: number;
 }
 
 export function MultiplayerPage() {
@@ -169,17 +214,27 @@ export function MultiplayerPage() {
 }
 
 function MultiplayerInner() {
-  const { selectedPoolCharacters, selectedAnimeIds, allCharacters } =
+  const { allAnime, selectedPoolCharacters, selectedAnimeIds, allCharacters } =
     useDraftConfig();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const endpoints = useMemo(() => getMultiplayerEndpoints(), []);
 
   const poolCheck = useMemo(
     () => validatePoolSize(selectedPoolCharacters.length, "multiplayer"),
     [selectedPoolCharacters.length]
   );
 
-  const [tab, setTab] = useState<"local" | "online">(
-    WS_BASE ? "online" : "local"
-  );
+  const [tab, setTab] = useState<"local" | "online">(() => {
+    if (searchParams.get("room")) return "online";
+    try {
+      if (window.sessionStorage.getItem(ACTIVE_ROOM_KEY) && endpoints) {
+        return "online";
+      }
+    } catch {
+      // ignore
+    }
+    return endpoints ? "online" : "local";
+  });
   const [showRules, setShowRules] = useState(false);
   const [history, setHistory] = useState<MatchHistoryEntry[]>(() => loadHistory());
 
@@ -204,17 +259,456 @@ function MultiplayerInner() {
       return "Challenger";
     }
   });
-  const [roomCodeInput, setRoomCodeInput] = useState("");
+  const [roomCodeInput, setRoomCodeInput] = useState(
+    () => (searchParams.get("room") || "").toUpperCase().slice(0, 6)
+  );
   const [onlineError, setOnlineError] = useState("");
+  const [onlineNotice, setOnlineNotice] = useState("");
   const [searchingQueue, setSearchingQueue] = useState(false);
+  const [connectingRoom, setConnectingRoom] = useState(false);
+  const [reconnecting, setReconnecting] = useState(false);
   const [roomState, setRoomState] = useState<RemoteRoomState | null>(null);
   const [onlineOutcome, setOnlineOutcome] = useState<MultiplayerMatchOutcome | null>(null);
+  const [selectedOnlineSlot, setSelectedOnlineSlot] = useState<DraftPosition | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
   const queueWsRef = useRef<WebSocket | null>(null);
+  const httpPollRef = useRef<number | null>(null);
+  const queuePollRef = useRef<number | null>(null);
+  const activeCodeRef = useRef<string | null>(null);
+  const manualLeaveRef = useRef(false);
+  const reconnectTimerRef = useRef<number | null>(null);
+  const recordedGamesRef = useRef<Set<number>>(new Set());
+  const connectRoomRef = useRef<
+    ((rawCode: string, isReconnectAttempt?: boolean) => Promise<void>) | null
+  >(null);
+
+  const clearActiveRoomSession = useCallback(() => {
+    activeCodeRef.current = null;
+    if (httpPollRef.current) {
+      window.clearInterval(httpPollRef.current);
+      httpPollRef.current = null;
+    }
+    try {
+      window.sessionStorage.removeItem(ACTIVE_ROOM_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const dispatchAction = useCallback(
+    async (
+      code: string,
+      payload: Record<string, unknown>,
+      onRoomState?: (room: RemoteRoomState) => void
+    ) => {
+      if (!endpoints) return;
+      if (endpoints.mode === "ws") {
+        if (wsRef.current?.readyState === WebSocket.OPEN) {
+          wsRef.current.send(JSON.stringify(payload));
+        }
+        return;
+      }
+      try {
+        const resp = await fetch(
+          `${endpoints.httpBase}/api/rooms/${encodeURIComponent(code)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ...payload,
+              uid: myUid,
+              name: myName.trim() || "Challenger",
+            }),
+          }
+        );
+        const data = (await resp.json().catch(() => ({}))) as {
+          room?: RemoteRoomState;
+          room_closed?: boolean;
+          reason?: string;
+          error?: string;
+        };
+        if (data.room_closed) {
+          manualLeaveRef.current = true;
+          clearActiveRoomSession();
+          setRoomState(null);
+          setOnlineOutcome(null);
+          setOnlineNotice(data.reason || "The room was closed.");
+          return;
+        }
+        if (resp.ok && data.room && onRoomState) {
+          onRoomState(data.room);
+        }
+      } catch {
+        // transient network hiccup; next poll will reconcile
+      }
+    },
+    [clearActiveRoomSession, endpoints, myName, myUid]
+  );
+
+  const applyIncomingRoomState = useCallback(
+    (room: RemoteRoomState) => {
+      setRoomState(room);
+      setSelectedOnlineSlot(null);
+
+      const isHost = room.host?.uid === myUid;
+      const me = isHost ? room.host : room.guest;
+      const opp = isHost ? room.guest : room.host;
+
+      if (room.status !== "complete") {
+        setOnlineOutcome(null);
+      }
+
+      if (
+        room.status === "drafting" &&
+        me &&
+        !me.currentCharacterId &&
+        me.submittedRound < room.round
+      ) {
+        const roomPool =
+          room.selectedAnimeIds.length > 0
+            ? filterCharactersByAnimeIds(
+                allCharacters,
+                allAnime,
+                room.selectedAnimeIds
+              )
+            : selectedPoolCharacters;
+        const drawPool =
+          roomPool.length >= 10 ? roomPool : selectedPoolCharacters;
+        const drawn = drawRandomUnseenCharacter(drawPool, me.usedCharacterIds);
+        if (drawn) {
+          void dispatchAction(room.code, {
+            type: "sync_draw",
+            characterId: drawn.id,
+          });
+        }
+      }
+
+      if (
+        room.status === "complete" &&
+        room.endReason === "normal" &&
+        room.host &&
+        room.guest &&
+        room.host.selectedPowerPosition &&
+        room.guest.selectedPowerPosition &&
+        room.host.selectedAscension &&
+        room.guest.selectedAscension &&
+        room.host.selectedDisruption &&
+        room.guest.selectedDisruption
+      ) {
+        const res = resolveMultiplayerMatch(
+          {
+            id: room.host.uid,
+            name: room.host.name,
+            powerPosition: room.host.selectedPowerPosition,
+            ascension: room.host.selectedAscension,
+            disruption: room.host.selectedDisruption,
+            picks: room.host.picks,
+          },
+          {
+            id: room.guest.uid,
+            name: room.guest.name,
+            powerPosition: room.guest.selectedPowerPosition,
+            ascension: room.guest.selectedAscension,
+            disruption: room.guest.selectedDisruption,
+            picks: room.guest.picks,
+          },
+          allCharacters
+        );
+        setOnlineOutcome(res);
+        if (!room.winnerUid && isHost && res.winnerId) {
+          void dispatchAction(room.code, {
+            type: "finalize_winner",
+            winnerUid: res.winnerId,
+          });
+        }
+        if (!recordedGamesRef.current.has(room.gameNumber)) {
+          recordedGamesRef.current.add(room.gameNumber);
+          playWinSfx();
+          const myPts = isHost ? res.p1Points : res.p2Points;
+          const oppPts = isHost ? res.p2Points : res.p1Points;
+          const myPow = isHost ? res.p1TotalPower : res.p2TotalPower;
+          const oppPow = isHost ? res.p2TotalPower : res.p1TotalPower;
+          const matchResult =
+            res.winnerId === myUid
+              ? "win"
+              : res.winnerId === null
+              ? "draw"
+              : "loss";
+          setHistory(
+            appendHistory({
+              id: crypto.randomUUID(),
+              mode: "online",
+              opponentName: opp?.name || "Opponent",
+              result: matchResult,
+              myPoints: myPts,
+              oppPoints: oppPts,
+              myPower: myPow,
+              oppPower: oppPow,
+              date: new Date().toLocaleDateString(),
+            })
+          );
+        }
+      }
+    },
+    [allAnime, allCharacters, dispatchAction, myUid, selectedPoolCharacters]
+  );
+
+  const connectRoom = useCallback(
+    async (rawCode: string, isReconnectAttempt = false) => {
+      if (!endpoints) {
+        setOnlineError(
+          "Online multiplayer server is unavailable here. Use Pass-and-Play or configure VITE_MULTIPLAYER_WS_URL."
+        );
+        return;
+      }
+      const code = rawCode.trim().toUpperCase();
+      if (!/^[A-Z0-9]{4,8}$/.test(code)) {
+        setOnlineError("Enter a valid 4 to 6 character room code.");
+        return;
+      }
+
+      if (reconnectTimerRef.current) {
+        window.clearTimeout(reconnectTimerRef.current);
+        reconnectTimerRef.current = null;
+      }
+      if (httpPollRef.current) {
+        window.clearInterval(httpPollRef.current);
+        httpPollRef.current = null;
+      }
+
+      manualLeaveRef.current = false;
+      if (!isReconnectAttempt) {
+        setConnectingRoom(true);
+        setOnlineError("");
+        setOnlineNotice("");
+      }
+
+      if (endpoints.mode === "http") {
+        try {
+          const joinResp = await fetch(
+            `${endpoints.httpBase}/api/rooms/${encodeURIComponent(code)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                type: "join",
+                uid: myUid,
+                name: myName.trim() || "Challenger",
+              }),
+            }
+          );
+          const joinData = (await joinResp.json().catch(() => ({}))) as {
+            room?: RemoteRoomState;
+            error?: string;
+          };
+          if (!joinResp.ok || !joinData.room) {
+            clearActiveRoomSession();
+            setRoomState(null);
+            setOnlineOutcome(null);
+            setConnectingRoom(false);
+            setReconnecting(false);
+            setOnlineError(
+              joinData.error ||
+                (joinResp.status === 409
+                  ? "This room is already full (2/2 players)."
+                  : "Room code not found or expired.")
+            );
+            return;
+          }
+
+          activeCodeRef.current = code;
+          try {
+            window.sessionStorage.setItem(ACTIVE_ROOM_KEY, code);
+          } catch {
+            // ignore
+          }
+          setConnectingRoom(false);
+          setReconnecting(false);
+          setOnlineError("");
+          applyIncomingRoomState(joinData.room);
+
+          httpPollRef.current = window.setInterval(async () => {
+            if (manualLeaveRef.current || activeCodeRef.current !== code) return;
+            try {
+              const pollResp = await fetch(
+                `${endpoints.httpBase}/api/rooms/${encodeURIComponent(
+                  code
+                )}?uid=${encodeURIComponent(myUid)}&view=state`
+              );
+              const pollData = (await pollResp.json().catch(() => ({}))) as {
+                room?: RemoteRoomState;
+                error?: string;
+                code?: string;
+              };
+              if (pollResp.status === 410 || pollResp.status === 404) {
+                manualLeaveRef.current = true;
+                clearActiveRoomSession();
+                setRoomState(null);
+                setOnlineOutcome(null);
+                setReconnecting(false);
+                setOnlineNotice(pollData.error || "The room was closed.");
+                return;
+              }
+              if (pollResp.ok && pollData.room) {
+                setReconnecting(false);
+                applyIncomingRoomState(pollData.room);
+              }
+            } catch {
+              setReconnecting(true);
+            }
+          }, 700);
+        } catch {
+          setConnectingRoom(false);
+          setOnlineError("Could not reach the multiplayer server.");
+        }
+        return;
+      }
+
+      // WebSocket mode pre-validation
+      try {
+        const checkResp = await fetch(
+          `${endpoints.httpBase}/api/rooms/${encodeURIComponent(code)}?uid=${encodeURIComponent(
+            myUid
+          )}`
+        );
+        if (!checkResp.ok) {
+          const errData = (await checkResp.json().catch(() => ({}))) as {
+            error?: string;
+          };
+          clearActiveRoomSession();
+          setRoomState(null);
+          setOnlineOutcome(null);
+          setReconnecting(false);
+          setConnectingRoom(false);
+          setOnlineError(
+            errData.error ||
+              (checkResp.status === 409
+                ? "This room is already full (2/2 players)."
+                : "Room code not found or expired.")
+          );
+          return;
+        }
+      } catch {
+        if (!isReconnectAttempt) {
+          setConnectingRoom(false);
+          setOnlineError("Could not reach the multiplayer server.");
+          return;
+        }
+      }
+
+      wsRef.current?.close();
+      const ws = new WebSocket(
+        `${endpoints.wsBase}/ws/room/${code}?uid=${encodeURIComponent(
+          myUid
+        )}&name=${encodeURIComponent(myName.trim() || "Challenger")}`
+      );
+      wsRef.current = ws;
+      activeCodeRef.current = code;
+
+      ws.onopen = () => {
+        setConnectingRoom(false);
+        setReconnecting(false);
+        setOnlineError("");
+        try {
+          window.sessionStorage.setItem(ACTIVE_ROOM_KEY, code);
+        } catch {
+          // ignore
+        }
+      };
+
+      ws.onmessage = (evt) => {
+        try {
+          const msg = JSON.parse(String(evt.data));
+          if (msg.type === "error") {
+            manualLeaveRef.current = true;
+            clearActiveRoomSession();
+            setConnectingRoom(false);
+            setReconnecting(false);
+            setRoomState(null);
+            setOnlineOutcome(null);
+            setOnlineError(msg.message || "Unable to join room.");
+            return;
+          }
+
+          if (msg.type === "room_closed") {
+            manualLeaveRef.current = true;
+            clearActiveRoomSession();
+            setConnectingRoom(false);
+            setReconnecting(false);
+            setRoomState(null);
+            setOnlineOutcome(null);
+            setOnlineNotice(msg.reason || "The room was closed.");
+            return;
+          }
+
+          if (msg.type === "state" && msg.room) {
+            applyIncomingRoomState(msg.room as RemoteRoomState);
+          }
+        } catch {
+          // ignore parse errors
+        }
+      };
+
+      ws.onerror = () => {
+        setConnectingRoom(false);
+        if (!manualLeaveRef.current) {
+          setRoomState((prev) => {
+            if (!prev) setOnlineError("Could not connect to multiplayer room.");
+            return prev;
+          });
+        }
+      };
+
+      ws.onclose = (evt) => {
+        setConnectingRoom(false);
+        if (manualLeaveRef.current) return;
+        if (evt.code >= 4004) return;
+        setReconnecting(true);
+        reconnectTimerRef.current = window.setTimeout(() => {
+          void connectRoomRef.current?.(code, true);
+        }, 2000);
+      };
+    },
+    [applyIncomingRoomState, clearActiveRoomSession, endpoints, myName, myUid]
+  );
+
+  useEffect(() => {
+    connectRoomRef.current = connectRoom;
+  }, [connectRoom]);
+
+  useEffect(() => {
+    const inviteCode = searchParams.get("room")?.trim().toUpperCase();
+    if (inviteCode) {
+      setSearchParams({}, { replace: true });
+      const t = window.setTimeout(() => void connectRoomRef.current?.(inviteCode), 0);
+      return () => window.clearTimeout(t);
+    }
+    try {
+      const savedRoom = window.sessionStorage.getItem(ACTIVE_ROOM_KEY);
+      if (savedRoom && endpoints) {
+        const t = window.setTimeout(() => void connectRoomRef.current?.(savedRoom, true), 0);
+        return () => window.clearTimeout(t);
+      }
+    } catch {
+      // ignore
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     return () => {
+      manualLeaveRef.current = true;
+      if (reconnectTimerRef.current) {
+        window.clearTimeout(reconnectTimerRef.current);
+      }
+      if (httpPollRef.current) {
+        window.clearInterval(httpPollRef.current);
+      }
+      if (queuePollRef.current) {
+        window.clearInterval(queuePollRef.current);
+      }
       wsRef.current?.close();
       queueWsRef.current?.close();
     };
@@ -484,146 +978,100 @@ function MultiplayerInner() {
     }
   }
 
-  function connectRoom(code: string) {
-    if (!WS_BASE) return;
-    wsRef.current?.close();
-    setOnlineError("");
-    const wsUrl = WS_BASE.replace(/^http/, "ws");
-    const ws = new WebSocket(
-      `${wsUrl}/ws/room/${code.toUpperCase()}?uid=${encodeURIComponent(
-        myUid
-      )}&name=${encodeURIComponent(myName || "Challenger")}`
-    );
-    wsRef.current = ws;
-
-    ws.onmessage = (evt) => {
-      try {
-        const msg = JSON.parse(String(evt.data));
-        if (msg.type === "state" && msg.room) {
-          const room = msg.room as RemoteRoomState;
-          setRoomState(room);
-
-          // Auto-draw my character if in drafting phase without one
-          const isHost = room.host?.uid === myUid;
-          const me = isHost ? room.host : room.guest;
-          if (
-            room.status === "drafting" &&
-            me &&
-            !me.currentCharacterId &&
-            me.submittedRound < room.round
-          ) {
-            const roomPool =
-              room.selectedAnimeIds.length > 0
-                ? allCharacters.filter((c) =>
-                    room.selectedAnimeIds.some(
-                      (id) => id === c.anime.toLowerCase().replace(/[^a-z0-9]+/g, "-")
-                    )
-                  )
-                : selectedPoolCharacters;
-            const drawPool = roomPool.length >= 10 ? roomPool : selectedPoolCharacters;
-            const drawn = drawRandomUnseenCharacter(drawPool, me.usedCharacterIds);
-            if (drawn) {
-              ws.send(JSON.stringify({ type: "sync_draw", characterId: drawn.id }));
-            }
-          }
-
-          // Compute final outcome when complete
-          if (
-            room.status === "complete" &&
-            room.endReason === "normal" &&
-            room.host &&
-            room.guest &&
-            room.host.selectedPowerPosition &&
-            room.guest.selectedPowerPosition &&
-            room.host.selectedAscension &&
-            room.guest.selectedAscension &&
-            room.host.selectedDisruption &&
-            room.guest.selectedDisruption
-          ) {
-            const res = resolveMultiplayerMatch(
-              {
-                id: room.host.uid,
-                name: room.host.name,
-                powerPosition: room.host.selectedPowerPosition,
-                ascension: room.host.selectedAscension,
-                disruption: room.host.selectedDisruption,
-                picks: room.host.picks,
-              },
-              {
-                id: room.guest.uid,
-                name: room.guest.name,
-                powerPosition: room.guest.selectedPowerPosition,
-                ascension: room.guest.selectedAscension,
-                disruption: room.guest.selectedDisruption,
-                picks: room.guest.picks,
-              },
-              allCharacters
-            );
-            setOnlineOutcome(res);
-            if (!room.winnerUid && isHost && res.winnerId) {
-              ws.send(
-                JSON.stringify({
-                  type: "finalize_winner",
-                  winnerUid: res.winnerId,
-                })
-              );
-            }
-          }
-        }
-      } catch {
-        // ignore parse errors
-      }
-    };
-    ws.onerror = () => {
-      setOnlineError("Could not connect to multiplayer room.");
-    };
-  }
-
   async function handleCreateOnlineRoom() {
-    if (!WS_BASE) {
+    if (!endpoints) {
       setOnlineError(
-        "Online Worker URL not configured. Set VITE_MULTIPLAYER_WS_URL or play Pass-and-Play locally."
+        "Online multiplayer server is unavailable here. Use Pass-and-Play or configure VITE_MULTIPLAYER_WS_URL."
       );
       return;
     }
     playClickSfx();
     setOnlineError("");
+    setOnlineNotice("");
+    setConnectingRoom(true);
     try {
-      const httpUrl = WS_BASE.replace(/^ws/, "http");
-      const resp = await fetch(`${httpUrl}/api/rooms`, {
+      const resp = await fetch(`${endpoints.httpBase}/api/rooms`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ selectedAnimeIds }),
       });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = (await resp.json()) as { code: string };
-      connectRoom(data.code);
+      await connectRoom(data.code);
     } catch {
-      setOnlineError("Failed to create online room.");
+      setConnectingRoom(false);
+      setOnlineError("Failed to create online room. Make sure the multiplayer server is running.");
     }
   }
 
   function handleJoinOnlineRoom() {
-    if (!roomCodeInput.trim()) {
-      setOnlineError("Enter a 6-character room code.");
+    const code = roomCodeInput.trim().toUpperCase();
+    if (!/^[A-Z0-9]{4,8}$/.test(code)) {
+      setOnlineError("Enter a valid 4 to 6 character room code.");
       return;
     }
     playClickSfx();
-    connectRoom(roomCodeInput.trim().toUpperCase());
+    void connectRoom(code);
   }
 
   function handleFindOpponent() {
-    if (!WS_BASE) {
+    if (!endpoints) {
       setOnlineError(
-        "Online Worker URL not configured. Use Pass-and-Play for instant local 1v1!"
+        "Online multiplayer server is unavailable here. Use Pass-and-Play for instant local 1v1!"
       );
       return;
     }
     playClickSfx();
     setOnlineError("");
+    setOnlineNotice("");
     setSearchingQueue(true);
-    const wsUrl = WS_BASE.replace(/^http/, "ws");
+
+    if (endpoints.mode === "http") {
+      const pollMatch = async () => {
+        try {
+          const resp = await fetch(`${endpoints.httpBase}/api/matchmake`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ uid: myUid, action: "join" }),
+          });
+          const data = (await resp.json().catch(() => ({}))) as {
+            type?: string;
+            code?: string;
+            error?: string;
+          };
+          if (!resp.ok) {
+            setSearchingQueue(false);
+            if (queuePollRef.current) {
+              window.clearInterval(queuePollRef.current);
+              queuePollRef.current = null;
+            }
+            setOnlineError(data.error || "Matchmaking failed.");
+            return;
+          }
+          if (data.type === "matched" && data.code) {
+            setSearchingQueue(false);
+            if (queuePollRef.current) {
+              window.clearInterval(queuePollRef.current);
+              queuePollRef.current = null;
+            }
+            void connectRoom(data.code);
+          }
+        } catch {
+          setSearchingQueue(false);
+          if (queuePollRef.current) {
+            window.clearInterval(queuePollRef.current);
+            queuePollRef.current = null;
+          }
+          setOnlineError("Matchmaking connection failed.");
+        }
+      };
+      void pollMatch();
+      queuePollRef.current = window.setInterval(() => void pollMatch(), 1500);
+      return;
+    }
+
     const qws = new WebSocket(
-      `${wsUrl}/ws/matchmake?uid=${encodeURIComponent(myUid)}`
+      `${endpoints.wsBase}/ws/matchmake?uid=${encodeURIComponent(myUid)}`
     );
     queueWsRef.current = qws;
     qws.onmessage = (evt) => {
@@ -631,7 +1079,7 @@ function MultiplayerInner() {
       if (msg.type === "matched" && msg.code) {
         setSearchingQueue(false);
         qws.close();
-        connectRoom(msg.code);
+        void connectRoom(msg.code);
       }
     };
     qws.onerror = () => {
@@ -993,229 +1441,548 @@ function MultiplayerInner() {
     const myChar = me?.currentCharacterId
       ? allCharacters.find((c) => c.id === me.currentCharacterId) ?? null
       : null;
+    const roomPool =
+      roomState.selectedAnimeIds.length > 0
+        ? filterCharactersByAnimeIds(allCharacters, allAnime, roomState.selectedAnimeIds)
+        : selectedPoolCharacters;
+    const effectiveDrawPool =
+      roomPool.length >= 10 ? roomPool : selectedPoolCharacters;
+
+    const inviteUrl = `${window.location.origin}${import.meta.env.BASE_URL}games/draft/multiplayer?room=${roomState.code}`;
 
     const sendWs = (payload: Record<string, unknown>) => {
-      wsRef.current?.send(JSON.stringify(payload));
+      void dispatchAction(roomState.code, payload, applyIncomingRoomState);
     };
 
+    const handleLeaveRoom = () => {
+      playClickSfx();
+      manualLeaveRef.current = true;
+      void dispatchAction(roomState.code, { type: "leave" });
+      clearActiveRoomSession();
+      if (reconnectTimerRef.current) {
+        window.clearTimeout(reconnectTimerRef.current);
+        reconnectTimerRef.current = null;
+      }
+      wsRef.current?.close(1000, "Left room");
+      setRoomState(null);
+      setOnlineOutcome(null);
+      setReconnecting(false);
+      setSelectedOnlineSlot(null);
+    };
+
+    const commitOnlinePick = (pos: DraftPosition) => {
+      if (!myChar || !me || me.submittedRound >= roomState.round) return;
+      if (me.picks.some((p) => p.position === pos)) return;
+      playLockSfx();
+      const wStats = pos === "Wildcard" ? rollWildcardStats() : undefined;
+      const nextPicks = applyTeamSynergies(
+        [...me.picks, createDraftPick(myChar, pos, wStats)],
+        allCharacters
+      );
+      setSelectedOnlineSlot(null);
+      sendWs({ type: "submit_pick", picks: nextPicks });
+    };
+
+    const hostRoleLabel = isHost ? "You (Host)" : "Host";
+    const guestRoleLabel = !isHost ? "You (Challenger)" : "Challenger";
+
     return (
-      <div className="mx-auto max-w-6xl px-4 py-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/35 bg-[#0A1229] px-4 py-3">
-          <div className="flex items-center gap-3">
-            <span className="font-mono-num rounded-xl border border-amber-400/40 bg-amber-400/15 px-3 py-1 text-sm font-extrabold text-amber-200">
+      <div className="mx-auto max-w-6xl px-3 pt-4 pb-28 sm:px-6 sm:py-6 space-y-5">
+        {/* Room Header Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-amber-400/35 bg-[#0A1229] px-3 sm:px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <span className="font-mono-num rounded-xl border border-amber-400/40 bg-amber-400/15 px-3 py-1 text-sm font-extrabold tracking-wider text-amber-200">
               ROOM {roomState.code}
             </span>
             <button
               type="button"
               onClick={() => {
+                playClickSfx();
                 navigator.clipboard?.writeText(roomState.code);
                 setCopiedCode(true);
                 setTimeout(() => setCopiedCode(false), 1800);
               }}
-              className="inline-flex items-center gap-1 text-xs font-bold text-sky-300 hover:text-sky-200"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-sky-400/25 bg-sky-400/10 px-2.5 text-xs font-bold text-sky-200 hover:bg-sky-400/20"
             >
               <Copy className="h-3.5 w-3.5" />
               {copiedCode ? "Copied!" : "Copy Code"}
             </button>
-          </div>
-          <div className="flex items-center gap-2">
-            {roomState.status !== "complete" && roomState.guest && (
-              <button
-                type="button"
-                onClick={() => sendWs({ type: "forfeit" })}
-                className="rounded-xl border border-rose-400/35 bg-rose-500/10 px-3 py-1.5 text-xs font-bold text-rose-200"
-              >
-                Forfeit
-              </button>
-            )}
             <button
               type="button"
               onClick={() => {
-                wsRef.current?.close();
-                setRoomState(null);
-                setOnlineOutcome(null);
+                playClickSfx();
+                navigator.clipboard?.writeText(inviteUrl);
+                setCopiedLink(true);
+                setTimeout(() => setCopiedLink(false), 1800);
               }}
-              className="rounded-xl border border-blue-300/20 px-3 py-1.5 text-xs font-bold text-slate-300"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-blue-300/20 bg-blue-950/60 px-2.5 text-xs font-bold text-slate-200 hover:border-amber-400/40"
+            >
+              <Link2 className="h-3.5 w-3.5 text-amber-300" />
+              {copiedLink ? "Link Copied!" : "Copy Link"}
+            </button>
+          </div>
+          <div className="flex items-center gap-2">
+            {roomState.status !== "lobby" &&
+              roomState.status !== "complete" &&
+              roomState.guest && (
+                <button
+                  type="button"
+                  onClick={() => sendWs({ type: "forfeit" })}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rose-400/35 bg-rose-500/10 px-3 py-1.5 text-xs font-bold text-rose-200"
+                >
+                  <Flag className="h-3.5 w-3.5" />
+                  Forfeit
+                </button>
+              )}
+            <button
+              type="button"
+              onClick={handleLeaveRoom}
+              className="min-h-[38px] rounded-xl border border-blue-300/20 px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white"
             >
               Leave
             </button>
           </div>
         </div>
 
+        {/* Connection / Reconnection Status Banners */}
+        {reconnecting && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-400/45 bg-amber-400/10 px-4 py-2.5 text-xs font-bold text-amber-200"
+          >
+            <span className="inline-flex items-center gap-2">
+              <RefreshCw className="h-4 w-4 animate-spin" />
+              Connection dropped — attempting to reconnect to room {roomState.code}…
+            </span>
+            <button
+              type="button"
+              onClick={() => void connectRoom(roomState.code, true)}
+              className="rounded-lg border border-amber-300/50 bg-amber-400/20 px-2.5 py-1 text-xs font-extrabold"
+            >
+              Retry Now
+            </button>
+          </div>
+        )}
+
+        {opp && opp.connected === false && roomState.status !== "complete" && (
+          <div
+            role="status"
+            className="flex items-center gap-2 rounded-2xl border border-rose-400/40 bg-rose-500/10 px-4 py-2.5 text-xs font-bold text-rose-200"
+          >
+            <WifiOff className="h-4 w-4 shrink-0" />
+            <span>
+              {opp.name} disconnected. Waiting for them to reconnect…
+            </span>
+          </div>
+        )}
+
         {roomState.status === "lobby" && (
-          <div className="rounded-3xl border border-blue-300/20 bg-[#0A1229] p-6 text-center space-y-4">
-            <h2 className="font-display text-2xl font-extrabold text-white">
-              Match Lobby (Game #{roomState.gameNumber})
-            </h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-amber-400/30 bg-[#101D42] p-4">
-                <p className="text-xs text-slate-400">Host</p>
-                <p className="text-lg font-extrabold text-white">
+          <div className="rounded-3xl border border-blue-300/20 bg-[#0A1229] p-5 sm:p-7 text-center space-y-5">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-amber-300">
+                Game #{roomState.gameNumber} • Pre-Match Lobby
+              </p>
+              <h2 className="font-display mt-1 text-2xl sm:text-3xl font-extrabold text-white">
+                {roomState.guest
+                  ? "Ready Up to Start Draft"
+                  : "Waiting for Opponent to Join"}
+              </h2>
+              <p className="mt-1 text-xs text-slate-300">
+                Share room code{" "}
+                <strong className="font-mono-num text-amber-200">
+                  {roomState.code}
+                </strong>{" "}
+                with a friend on another device •{" "}
+                {roomState.selectedAnimeIds.length > 0
+                  ? `${roomState.selectedAnimeIds.length} anime pool`
+                  : "Full anime catalog"}
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 text-left">
+              <div className="rounded-2xl border border-amber-400/35 bg-[#101D42] p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-200">
+                    {hostRoleLabel}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      roomState.host?.connected !== false
+                        ? "bg-emerald-500/15 text-emerald-300"
+                        : "bg-rose-500/15 text-rose-300"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        roomState.host?.connected !== false
+                          ? "bg-emerald-400"
+                          : "bg-rose-400"
+                      }`}
+                    />
+                    {roomState.host?.connected !== false ? "Online" : "Offline"}
+                  </span>
+                </div>
+                <p className="truncate text-lg font-extrabold text-white">
                   {roomState.host?.name ?? "—"}
                 </p>
-                <p className="mt-1 text-xs font-bold text-amber-300">
-                  {roomState.host?.ready ? "Ready!" : "Not Ready"}
+                <p
+                  className={`text-xs font-extrabold ${
+                    roomState.host?.ready ? "text-emerald-300" : "text-slate-400"
+                  }`}
+                >
+                  {roomState.host?.ready ? "✓ Ready for Battle" : "Not Ready"}
                 </p>
               </div>
-              <div className="rounded-2xl border border-sky-400/30 bg-[#101D42] p-4">
-                <p className="text-xs text-slate-400">Challenger</p>
-                <p className="text-lg font-extrabold text-white">
+
+              <div className="rounded-2xl border border-sky-400/35 bg-[#101D42] p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-sky-200">
+                    {guestRoleLabel}
+                  </span>
+                  {roomState.guest && (
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        roomState.guest.connected !== false
+                          ? "bg-emerald-500/15 text-emerald-300"
+                          : "bg-rose-500/15 text-rose-300"
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          roomState.guest.connected !== false
+                            ? "bg-emerald-400"
+                            : "bg-rose-400"
+                        }`}
+                      />
+                      {roomState.guest.connected !== false ? "Online" : "Offline"}
+                    </span>
+                  )}
+                </div>
+                <p className="truncate text-lg font-extrabold text-white">
                   {roomState.guest?.name ?? "Waiting for opponent…"}
                 </p>
-                <p className="mt-1 text-xs font-bold text-sky-300">
+                <p
+                  className={`text-xs font-extrabold ${
+                    roomState.guest
+                      ? roomState.guest.ready
+                        ? "text-emerald-300"
+                        : "text-slate-400"
+                      : "text-sky-300"
+                  }`}
+                >
                   {roomState.guest
                     ? roomState.guest.ready
-                      ? "Ready!"
+                      ? "✓ Ready for Battle"
                       : "Not Ready"
-                    : "Share Room Code"}
+                    : "Share the code or invite link above"}
                 </p>
               </div>
             </div>
-            {roomState.guest && me && (
-              <button
-                type="button"
-                onClick={() => sendWs({ type: "ready", ready: !me.ready })}
-                className="gold-cta min-h-[48px] rounded-2xl px-8 py-3 text-sm font-extrabold"
-              >
-                {me.ready ? "Cancel Ready" : "Ready Up!"}
-              </button>
+
+            {me && (
+              <div className="flex flex-col items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playClickSfx();
+                    sendWs({ type: "ready", ready: !me.ready });
+                  }}
+                  className={`min-h-[48px] rounded-2xl px-8 py-3 text-sm font-extrabold transition ${
+                    me.ready
+                      ? "border border-amber-400/50 bg-blue-950 text-amber-200 hover:bg-blue-900"
+                      : "gold-cta"
+                  }`}
+                >
+                  {me.ready ? "Cancel Ready" : "Ready Up!"}
+                </button>
+                {me.ready && !roomState.guest && (
+                  <p className="text-xs text-slate-400">
+                    Match begins automatically once your friend joins and readies up.
+                  </p>
+                )}
+              </div>
             )}
           </div>
         )}
 
         {roomState.status === "power-selection" && me && (
-          <div className="space-y-4">
-            <h2 className="font-display text-2xl font-extrabold text-center text-white">
-              {me.selectedPowerPosition
-                ? `Selected ${me.selectedPowerPosition} — Waiting for ${opp?.name}...`
-                : "Choose Your Power Position"}
-            </h2>
-            <div className="grid gap-4 md:grid-cols-3">
-              {me.powerPositionChoices.map((pos) => (
-                <button
-                  key={pos}
-                  type="button"
-                  disabled={Boolean(me.selectedPowerPosition)}
-                  onClick={() =>
-                    sendWs({ type: "select_power_position", position: pos })
-                  }
-                  className="rounded-3xl border border-amber-400/35 bg-[#0A1229] p-5 text-left hover:border-amber-300 disabled:opacity-50"
-                >
-                  <p className="font-display text-lg font-extrabold text-amber-200">
-                    {pos}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-300">
-                    {POWER_POSITION_META[pos].description}
-                  </p>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {roomState.status === "drafting" && me && (
-          <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-            <div className="rounded-3xl border border-amber-400/30 bg-[#0A1229] p-4 space-y-3">
-              <p className="font-mono-num text-xs font-extrabold text-amber-300">
-                Round {roomState.round} / 9 •{" "}
-                {me.submittedRound >= roomState.round
-                  ? `Waiting for ${opp?.name}`
-                  : "Your Move"}
+          <div className="space-y-5">
+            <div className="text-center">
+              <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-amber-300">
+                Phase 1 • Power Position
               </p>
-              {myChar && <CharacterCard character={myChar} />}
-              {!me.rollLocked && !me.rerollUsed && myChar && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = drawRandomUnseenCharacter(
-                      selectedPoolCharacters,
-                      [...me.usedCharacterIds, myChar.id]
-                    );
-                    if (next) sendWs({ type: "reroll", nextCharacterId: next.id });
-                  }}
-                  className="min-h-[44px] w-full rounded-xl border border-amber-400/45 bg-blue-900/60 text-xs font-extrabold text-amber-200"
-                >
-                  Fate Rewrite (1 Left)
-                </button>
-              )}
-              {!me.rollLocked && myChar && (
-                <button
-                  type="button"
-                  onClick={() => sendWs({ type: "lock_roll" })}
-                  className="min-h-[42px] w-full rounded-xl border border-sky-400/40 bg-sky-400/10 text-xs font-bold text-sky-200"
-                >
-                  Lock &amp; Reveal Roll to Opponent
-                </button>
-              )}
+              <h2 className="font-display mt-1 text-2xl sm:text-3xl font-extrabold text-white">
+                {me.selectedPowerPosition
+                  ? `Selected ${me.selectedPowerPosition} — Waiting for ${opp?.name ?? "opponent"}…`
+                  : "Choose Your 9th Slot"}
+              </h2>
+              <p className="mt-1 text-xs text-slate-300">
+                Both players pick simultaneously before Round 1 begins.
+              </p>
             </div>
-
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {[...CORE_POSITIONS, me.selectedPowerPosition!].map((pos) => {
-                const pick = me.picks.find((p) => p.position === pos);
+            <div className="grid gap-4 md:grid-cols-3">
+              {me.powerPositionChoices.map((pos) => {
+                const meta = POWER_POSITION_META[pos];
+                const chosen = me.selectedPowerPosition === pos;
                 return (
-                  <PositionSlotCard
+                  <button
                     key={pos}
-                    position={pos}
-                    pick={pick}
-                    isPowerPosition={pos === me.selectedPowerPosition}
-                    disabled={
-                      Boolean(pick) ||
-                      me.submittedRound >= roomState.round ||
-                      !myChar
-                    }
+                    type="button"
+                    disabled={Boolean(me.selectedPowerPosition)}
                     onClick={() => {
-                      if (!myChar || pick || me.submittedRound >= roomState.round)
-                        return;
-                      const wStats =
-                        pos === "Wildcard" ? rollWildcardStats() : undefined;
-                      const nextPicks = applyTeamSynergies(
-                        [...me.picks, createDraftPick(myChar, pos, wStats)],
-                        allCharacters
-                      );
-                      sendWs({ type: "submit_pick", picks: nextPicks });
+                      playClickSfx();
+                      sendWs({ type: "select_power_position", position: pos });
                     }}
-                  />
+                    className={`flex flex-col justify-between rounded-3xl border p-5 text-left transition ${
+                      chosen
+                        ? "border-amber-300 bg-blue-900/60"
+                        : "border-amber-400/35 bg-[#0A1229] hover:border-amber-300 hover:bg-[#101D42]"
+                    } disabled:opacity-60`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-display text-lg font-extrabold text-amber-200">
+                          {pos}
+                        </span>
+                        <span className="rounded-full bg-sky-400/20 px-2.5 py-0.5 text-[11px] font-extrabold text-sky-200">
+                          {meta.matchupPoints} pt{meta.matchupPoints > 1 ? "s" : ""}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-xs text-slate-300">
+                        {meta.description}
+                      </p>
+                    </div>
+                    <p className="mt-4 border-t border-blue-300/15 pt-3 text-[11px] font-bold text-amber-200/90">
+                      {meta.scoringSummary}
+                    </p>
+                  </button>
                 );
               })}
             </div>
           </div>
         )}
 
+        {roomState.status === "drafting" && me && (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-300/15 bg-[#0A1229]/90 px-3 sm:px-4 py-3 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono-num rounded-xl border border-amber-400/40 bg-amber-400/10 px-2.5 py-1.5 font-extrabold text-amber-200">
+                  Round {roomState.round} / 9
+                </span>
+                <span className="text-slate-300">
+                  Your Power Slot:{" "}
+                  <strong className="text-sky-200">{me.selectedPowerPosition}</strong>
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`rounded-lg px-2.5 py-1 font-bold ${
+                    opp && opp.submittedRound >= roomState.round
+                      ? "bg-emerald-500/15 text-emerald-300"
+                      : "bg-blue-950 text-slate-300"
+                  }`}
+                >
+                  {opp?.name ?? "Opponent"}:{" "}
+                  {opp && opp.submittedRound >= roomState.round
+                    ? "Locked In"
+                    : "Picking…"}
+                </span>
+              </div>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-[320px_1fr] lg:items-start">
+              <div className="rounded-3xl border border-amber-400/30 bg-[#0A1229]/90 p-4 space-y-3">
+                <p className="font-mono-num text-xs font-extrabold text-amber-300">
+                  {me.submittedRound >= roomState.round
+                    ? `Waiting for ${opp?.name ?? "opponent"}…`
+                    : "Your Active Draw"}
+                </p>
+                {myChar && me.submittedRound < roomState.round && (
+                  <div className="mx-auto max-w-[270px]">
+                    <CharacterCard character={myChar} draggable />
+                  </div>
+                )}
+                {me.submittedRound >= roomState.round && (
+                  <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-6 text-center text-xs font-bold text-emerald-200">
+                    Pick locked in for Round {roomState.round}! Waiting for{" "}
+                    {opp?.name ?? "opponent"}.
+                  </div>
+                )}
+                {!me.rollLocked &&
+                  !me.rerollUsed &&
+                  myChar &&
+                  me.submittedRound < roomState.round && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = drawRandomUnseenCharacter(
+                          effectiveDrawPool,
+                          [...me.usedCharacterIds, myChar.id]
+                        );
+                        if (next) {
+                          playRerollSfx();
+                          setSelectedOnlineSlot(null);
+                          sendWs({ type: "reroll", nextCharacterId: next.id });
+                        }
+                      }}
+                      className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-amber-400/45 bg-blue-900/60 text-xs font-extrabold text-amber-200"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                      Fate Rewrite (1 Left)
+                    </button>
+                  )}
+                {!me.rollLocked &&
+                  myChar &&
+                  me.submittedRound < roomState.round && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playClickSfx();
+                        sendWs({ type: "lock_roll" });
+                      }}
+                      className="min-h-[42px] w-full rounded-xl border border-sky-400/40 bg-sky-400/10 text-xs font-bold text-sky-200"
+                    >
+                      Lock &amp; Reveal Roll to Opponent
+                    </button>
+                  )}
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {[...CORE_POSITIONS, me.selectedPowerPosition!].map((pos) => {
+                  const pick = me.picks.find((p) => p.position === pos);
+                  const slotDisabled =
+                    Boolean(pick) ||
+                    me.submittedRound >= roomState.round ||
+                    !myChar;
+                  return (
+                    <PositionSlotCard
+                      key={pos}
+                      position={pos}
+                      pick={pick}
+                      isPowerPosition={pos === me.selectedPowerPosition}
+                      isSelected={selectedOnlineSlot === pos}
+                      disabled={slotDisabled}
+                      onClick={() => {
+                        if (slotDisabled) return;
+                        if (selectedOnlineSlot === pos) commitOnlinePick(pos);
+                        else {
+                          playSelectSlotSfx();
+                          setSelectedOnlineSlot(pos);
+                        }
+                      }}
+                      onDragOver={(e) => {
+                        if (!slotDisabled) e.preventDefault();
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (!slotDisabled) commitOnlinePick(pos);
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            {selectedOnlineSlot && me.submittedRound < roomState.round && (
+              <div className="fixed inset-x-0 bottom-0 z-40 border-t border-amber-400/40 bg-[#050914]/95 px-4 py-3 backdrop-blur-xl safe-bottom">
+                <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+                  <p className="truncate text-sm font-extrabold text-white">
+                    {myChar?.name} → {selectedOnlineSlot}
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedOnlineSlot(null)}
+                      className="min-h-[44px] rounded-xl border border-blue-300/25 px-3 text-xs font-bold text-slate-200"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => commitOnlinePick(selectedOnlineSlot)}
+                      className="gold-cta inline-flex min-h-[44px] items-center gap-1 rounded-xl px-4 text-xs font-extrabold"
+                    >
+                      <Check className="h-4 w-4" />
+                      Lock In
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
         {(roomState.status === "ascension" || roomState.status === "disruption") &&
           me && (
-            <div className="grid gap-4 md:grid-cols-3">
-              {(roomState.status === "ascension"
-                ? me.ascensionChoices
-                : me.disruptionChoices
-              ).map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() =>
-                    sendWs(
-                      roomState.status === "ascension"
-                        ? { type: "select_ascension", ascension: id }
-                        : { type: "select_disruption", disruption: id }
-                    )
-                  }
-                  className="rounded-3xl border border-amber-400/35 bg-[#0A1229] p-5 text-left"
-                >
-                  <p className="font-display text-lg font-extrabold text-amber-200">
-                    {id}
-                  </p>
-                  <p className="mt-2 text-sm text-slate-300">
-                    {roomState.status === "ascension"
-                      ? ASCENSIONS[id as AscensionId].description
-                      : DISRUPTIONS[id as DisruptionId].description}
-                  </p>
-                </button>
-              ))}
+            <div className="space-y-5">
+              <div className="text-center">
+                <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-amber-300">
+                  {roomState.status === "ascension"
+                    ? "Phase 3 • Team Ascension"
+                    : "Phase 4 • Enemy Disruption"}
+                </p>
+                <h2 className="font-display mt-1 text-2xl sm:text-3xl font-extrabold text-white">
+                  {roomState.status === "ascension"
+                    ? me.selectedAscension
+                      ? `Selected ${me.selectedAscension} — Waiting for ${opp?.name ?? "opponent"}…`
+                      : "Choose 1 Team Ascension"
+                    : me.selectedDisruption
+                    ? `Selected ${me.selectedDisruption} — Resolving Match…`
+                    : "Choose 1 Enemy Disruption"}
+                </h2>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-3">
+                {(roomState.status === "ascension"
+                  ? me.ascensionChoices
+                  : me.disruptionChoices
+                ).map((id) => {
+                  const alreadyPicked =
+                    roomState.status === "ascension"
+                      ? Boolean(me.selectedAscension)
+                      : Boolean(me.selectedDisruption);
+                  const isChosen =
+                    roomState.status === "ascension"
+                      ? me.selectedAscension === id
+                      : me.selectedDisruption === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      disabled={alreadyPicked}
+                      onClick={() => {
+                        playClickSfx();
+                        sendWs(
+                          roomState.status === "ascension"
+                            ? { type: "select_ascension", ascension: id }
+                            : { type: "select_disruption", disruption: id }
+                        );
+                      }}
+                      className={`rounded-3xl border p-5 text-left transition ${
+                        isChosen
+                          ? "border-amber-300 bg-blue-900/60"
+                          : "border-amber-400/35 bg-[#0A1229] hover:border-amber-300 hover:bg-[#101D42]"
+                      } disabled:opacity-60`}
+                    >
+                      <p className="font-display text-lg font-extrabold text-amber-200">
+                        {id}
+                      </p>
+                      <p className="mt-2 text-sm text-slate-300">
+                        {roomState.status === "ascension"
+                          ? ASCENSIONS[id as AscensionId].description
+                          : DISRUPTIONS[id as DisruptionId].description}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 
         {roomState.status === "complete" && (
-          <div className="rounded-3xl border border-amber-400/40 bg-[#0A1229] p-6 text-center space-y-4">
-            <h2 className="font-display text-3xl font-extrabold text-amber-200">
+          <div className="rounded-3xl border border-amber-400/40 bg-gradient-to-b from-[#101D42] to-[#071026] p-6 sm:p-8 text-center space-y-5">
+            <Trophy className="mx-auto h-10 w-10 text-amber-300" />
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-amber-200">
               {roomState.endReason === "forfeit"
                 ? roomState.winnerUid === myUid
                   ? "Victory by Forfeit!"
@@ -1226,19 +1993,101 @@ function MultiplayerInner() {
                 ? "Draw Match!"
                 : "Defeat"}
             </h2>
-            {onlineOutcome && (
-              <p className="font-mono-num text-lg text-white">
-                Score: {onlineOutcome.p1Points} - {onlineOutcome.p2Points} (Power:{" "}
-                {onlineOutcome.p1TotalPower} vs {onlineOutcome.p2TotalPower})
-              </p>
+
+            {onlineOutcome && roomState.host && roomState.guest && (
+              <>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-blue-300/20 bg-[#0A1229] p-4">
+                    <p className="text-xs font-bold uppercase text-amber-200">
+                      {roomState.host.name} ({roomState.host.selectedPowerPosition})
+                    </p>
+                    <p className="font-mono-num mt-1 text-2xl sm:text-3xl font-extrabold text-white">
+                      {onlineOutcome.p1Points} pts • {onlineOutcome.p1TotalPower} Power
+                    </p>
+                    <p className="mt-1 text-xs text-slate-300">
+                      Ascension: {roomState.host.selectedAscension} • Hit by:{" "}
+                      {roomState.guest.selectedDisruption}
+                      {onlineOutcome.p1DecoySiphon > 0
+                        ? ` • Decoy +${onlineOutcome.p1DecoySiphon}`
+                        : ""}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-blue-300/20 bg-[#0A1229] p-4">
+                    <p className="text-xs font-bold uppercase text-sky-200">
+                      {roomState.guest.name} ({roomState.guest.selectedPowerPosition})
+                    </p>
+                    <p className="font-mono-num mt-1 text-2xl sm:text-3xl font-extrabold text-white">
+                      {onlineOutcome.p2Points} pts • {onlineOutcome.p2TotalPower} Power
+                    </p>
+                    <p className="mt-1 text-xs text-slate-300">
+                      Ascension: {roomState.guest.selectedAscension} • Hit by:{" "}
+                      {roomState.host.selectedDisruption}
+                      {onlineOutcome.p2DecoySiphon > 0
+                        ? ` • Decoy +${onlineOutcome.p2DecoySiphon}`
+                        : ""}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-2 text-left">
+                  {onlineOutcome.positionResults.map((row) => {
+                    const p1Pick = row.label.startsWith("Power Slot")
+                      ? onlineOutcome.p1FinalPicks.find(
+                          (p) => p.position === roomState.host?.selectedPowerPosition
+                        )
+                      : onlineOutcome.p1FinalPicks.find((p) => p.position === row.label);
+                    const p2Pick = row.label.startsWith("Power Slot")
+                      ? onlineOutcome.p2FinalPicks.find(
+                          (p) => p.position === roomState.guest?.selectedPowerPosition
+                        )
+                      : onlineOutcome.p2FinalPicks.find((p) => p.position === row.label);
+                    return (
+                      <div
+                        key={row.label}
+                        className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl border border-blue-300/15 bg-[#0A1229]/90 px-3 py-2.5 text-xs sm:text-sm"
+                      >
+                        <div
+                          className={`truncate font-bold ${
+                            row.winner === "p1" ? "text-amber-300" : "text-slate-300"
+                          }`}
+                        >
+                          {p1Pick?.character.name} ({row.p1Power})
+                        </div>
+                        <span className="rounded-lg bg-blue-950 px-2 py-1 text-[11px] font-extrabold text-sky-200">
+                          {row.label}
+                        </span>
+                        <div
+                          className={`truncate text-right font-bold ${
+                            row.winner === "p2" ? "text-sky-300" : "text-slate-300"
+                          }`}
+                        >
+                          ({row.p2Power}) {p2Pick?.character.name}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
             )}
-            <button
-              type="button"
-              onClick={() => sendWs({ type: "request_rematch" })}
-              className="gold-cta min-h-[48px] rounded-2xl px-6 py-3 text-sm font-extrabold"
-            >
-              {me?.rematchRequested ? "Waiting for Opponent..." : "Request Rematch"}
-            </button>
+
+            <div className="flex flex-wrap justify-center gap-3">
+              {roomState.host && roomState.guest && (
+                <button
+                  type="button"
+                  onClick={() => sendWs({ type: "request_rematch" })}
+                  className="gold-cta min-h-[48px] rounded-2xl px-6 py-3 text-sm font-extrabold"
+                >
+                  {me?.rematchRequested ? "Waiting for Opponent..." : "Request Rematch"}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleLeaveRoom}
+                className="min-h-[48px] rounded-2xl border border-blue-300/25 bg-[#0A1229] px-6 py-3 text-sm font-bold text-slate-200"
+              >
+                Back to Arena
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -1287,32 +2136,32 @@ function MultiplayerInner() {
       </div>
 
       {/* Mode Switcher */}
-      <div className="inline-flex rounded-2xl border border-blue-300/20 bg-[#0A1229] p-1.5">
+      <div className="flex w-full sm:inline-flex sm:w-auto rounded-2xl border border-blue-300/20 bg-[#0A1229] p-1.5">
         <button
           type="button"
           onClick={() => setTab("local")}
-          className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-extrabold transition ${
+          className={`inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-2.5 sm:px-4 py-2 text-[11px] sm:text-sm font-extrabold transition ${
             tab === "local" ? "gold-cta" : "text-slate-300 hover:text-white"
           }`}
         >
-          <Users className="h-4 w-4" />
-          Pass-and-Play (Offline 1v1)
+          <Users className="h-4 w-4 shrink-0" />
+          <span className="truncate">Pass-and-Play (1v1)</span>
         </button>
         <button
           type="button"
           onClick={() => setTab("online")}
-          className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-extrabold transition ${
+          className={`inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-2.5 sm:px-4 py-2 text-[11px] sm:text-sm font-extrabold transition ${
             tab === "online" ? "gold-cta" : "text-slate-300 hover:text-white"
           }`}
         >
-          <Wifi className="h-4 w-4" />
-          Online Room / Quick Match
+          <Wifi className="h-4 w-4 shrink-0" />
+          <span className="truncate">Online Room</span>
         </button>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         {tab === "local" ? (
-          <section className="rounded-3xl border border-amber-400/35 bg-[#0A1229]/95 p-6 space-y-5 shadow-xl">
+          <section className="min-w-0 rounded-3xl border border-amber-400/35 bg-[#0A1229]/95 p-4 sm:p-6 space-y-5 shadow-xl">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-amber-400/40 bg-amber-400/10 text-amber-300">
                 <Swords className="h-5 w-5" />
@@ -1376,7 +2225,7 @@ function MultiplayerInner() {
             </button>
           </section>
         ) : (
-          <section className="rounded-3xl border border-amber-400/35 bg-[#0A1229]/95 p-6 space-y-5 shadow-xl">
+          <section className="min-w-0 rounded-3xl border border-amber-400/35 bg-[#0A1229]/95 p-4 sm:p-6 space-y-5 shadow-xl">
             <div>
               <h2 className="font-display text-xl font-extrabold text-white">
                 Online 1v1 Arena (Guest-Friendly)
@@ -1387,11 +2236,21 @@ function MultiplayerInner() {
               </p>
             </div>
 
-            {!WS_BASE && (
+            {!endpoints && (
               <div className="rounded-2xl border border-amber-400/35 bg-amber-400/10 p-3.5 text-xs text-amber-200">
                 Online WebSocket server (`VITE_MULTIPLAYER_WS_URL`) is not set in
                 this static build. Deploy the included `worker/` Cloudflare Durable
                 Object or switch to <strong>Pass-and-Play</strong> for instant 1v1!
+              </div>
+            )}
+
+            {onlineNotice && (
+              <div
+                role="status"
+                className="flex items-start gap-2 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-3.5 text-xs font-bold text-amber-200"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{onlineNotice}</span>
               </div>
             )}
 
@@ -1412,7 +2271,7 @@ function MultiplayerInner() {
               <button
                 type="button"
                 onClick={handleFindOpponent}
-                disabled={searchingQueue}
+                disabled={searchingQueue || connectingRoom}
                 className="gold-cta min-h-[48px] rounded-2xl px-4 text-sm font-extrabold disabled:opacity-60"
               >
                 {searchingQueue ? "Searching Queue..." : "Find Opponent"}
@@ -1420,35 +2279,41 @@ function MultiplayerInner() {
               <button
                 type="button"
                 onClick={handleCreateOnlineRoom}
-                className="min-h-[48px] rounded-2xl border border-amber-400/45 bg-blue-900/50 px-4 text-sm font-extrabold text-amber-200 hover:bg-blue-900"
+                disabled={connectingRoom}
+                className="min-h-[48px] rounded-2xl border border-amber-400/45 bg-blue-900/50 px-4 text-sm font-extrabold text-amber-200 hover:bg-blue-900 disabled:opacity-60"
               >
-                Create Private Room
+                {connectingRoom ? "Creating Room..." : "Create Private Room"}
               </button>
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex min-w-0 gap-2">
               <input
                 type="text"
                 value={roomCodeInput}
                 onChange={(e) =>
-                  setRoomCodeInput(e.target.value.toUpperCase().slice(0, 6))
+                  setRoomCodeInput(
+                    e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6)
+                  )
                 }
-                placeholder="ABC123"
+                placeholder="K7M3P"
                 maxLength={6}
                 aria-label="Room code"
-                className="font-mono-num min-h-[48px] flex-1 rounded-xl border border-blue-300/20 bg-[#071026] px-4 text-center text-lg font-extrabold tracking-[0.25em] text-white"
+                className="font-mono-num min-h-[48px] min-w-0 flex-1 rounded-xl border border-blue-300/20 bg-[#071026] px-2.5 sm:px-4 text-center text-base sm:text-lg font-extrabold tracking-[0.16em] sm:tracking-[0.25em] text-white"
               />
               <button
                 type="button"
                 onClick={handleJoinOnlineRoom}
-                className="min-h-[48px] rounded-xl border border-sky-400/45 bg-sky-400/15 px-5 text-sm font-extrabold text-sky-200 hover:bg-sky-400/25"
+                disabled={connectingRoom}
+                className="min-h-[48px] shrink-0 rounded-xl border border-sky-400/45 bg-sky-400/15 px-4 sm:px-5 text-xs sm:text-sm font-extrabold text-sky-200 hover:bg-sky-400/25 disabled:opacity-60"
               >
                 Join Room
               </button>
             </div>
 
             {onlineError && (
-              <p className="text-xs font-bold text-rose-300">{onlineError}</p>
+              <p role="alert" className="text-xs font-bold text-rose-300">
+                {onlineError}
+              </p>
             )}
           </section>
         )}
