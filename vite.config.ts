@@ -89,7 +89,7 @@ export default defineConfig({
             options: {
               cacheName: "character-portraits",
               expiration: {
-                maxEntries: 800,
+                maxEntries: 1200,
                 maxAgeSeconds: 60 * 60 * 24 * 90,
               },
               cacheableResponse: {

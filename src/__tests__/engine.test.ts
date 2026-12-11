@@ -35,16 +35,20 @@ const findChar = (id: string): Character => {
 };
 
 describe("dataset integrity", () => {
-  it("contains 85 anime and 635 characters (385 original + 250 expanded)", () => {
-    expect(typedDataset.anime.length).toBe(85);
-    expect(typedDataset.characters.length).toBe(635);
-    const originals = typedDataset.characters.filter((c) => c.source === "original");
-    const expanded = typedDataset.characters.filter((c) => c.source === "expanded");
-    expect(originals.length).toBe(385);
-    expect(expanded.length).toBe(250);
+  it("contains 80 anime and 921 characters with at least 10 characters per anime", () => {
+    expect(typedDataset.anime.length).toBe(80);
+    expect(typedDataset.characters.length).toBe(921);
+    const counts = new Map<string, number>();
+    for (const c of typedDataset.characters) {
+      counts.set(c.anime, (counts.get(c.anime) ?? 0) + 1);
+    }
+    for (const a of typedDataset.anime) {
+      expect(a.characterCount).toBeGreaterThanOrEqual(10);
+      expect(counts.get(a.title)).toBe(a.characterCount);
+    }
   });
 
-  it("ensures every expanded anime is Shonen with exactly 10 characters", () => {
+  it("ensures every expanded Shonen anime is Shonen with exactly 10 characters", () => {
     const expandedAnime = typedDataset.anime.filter((a) => a.source === "expanded");
     expect(expandedAnime.length).toBe(25);
     for (const a of expandedAnime) {

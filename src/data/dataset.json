@@ -2,22 +2,13 @@
   "version": "1.0.0",
   "anime": [
     {
-      "id": "akame-ga-kill",
-      "title": "Akame ga Kill!",
-      "category": "Dark Shonen",
-      "isShonen": true,
-      "era": "Golden Era (2000–2014)",
-      "source": "original",
-      "characterCount": 3
-    },
-    {
       "id": "assassination-classroom",
       "title": "Assassination Classroom",
       "category": "Battle Shonen",
       "isShonen": true,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "attack-on-titan",
@@ -35,7 +26,7 @@
       "isShonen": true,
       "era": "Classic (Pre-2000)",
       "source": "original",
-      "characterCount": 2
+      "characterCount": 10
     },
     {
       "id": "berserk",
@@ -44,7 +35,7 @@
       "isShonen": false,
       "era": "Classic (Pre-2000)",
       "source": "original",
-      "characterCount": 2
+      "characterCount": 10
     },
     {
       "id": "black-clover",
@@ -71,7 +62,7 @@
       "isShonen": true,
       "era": "Golden Era (2000–2014)",
       "source": "original",
-      "characterCount": 2
+      "characterCount": 10
     },
     {
       "id": "blue-lock",
@@ -80,7 +71,7 @@
       "isShonen": true,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 3
+      "characterCount": 10
     },
     {
       "id": "chainsaw-man",
@@ -98,7 +89,7 @@
       "isShonen": false,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "claymore",
@@ -116,7 +107,7 @@
       "isShonen": false,
       "era": "Golden Era (2000–2014)",
       "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "cowboy-bebop",
@@ -125,7 +116,7 @@
       "isShonen": false,
       "era": "Classic (Pre-2000)",
       "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "cyberpunk-edgerunners",
@@ -134,7 +125,7 @@
       "isShonen": false,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 4
+      "characterCount": 10
     },
     {
       "id": "dgray-man",
@@ -152,7 +143,7 @@
       "isShonen": true,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 4
+      "characterCount": 10
     },
     {
       "id": "death-note",
@@ -161,7 +152,7 @@
       "isShonen": true,
       "era": "Golden Era (2000–2014)",
       "source": "original",
-      "characterCount": 2
+      "characterCount": 10
     },
     {
       "id": "demon-slayer",
@@ -179,7 +170,7 @@
       "isShonen": true,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "dragon-ball",
@@ -215,7 +206,7 @@
       "isShonen": false,
       "era": "Golden Era (2000–2014)",
       "source": "original",
-      "characterCount": 4
+      "characterCount": 10
     },
     {
       "id": "fire-force",
@@ -251,7 +242,7 @@
       "isShonen": true,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 4
+      "characterCount": 10
     },
     {
       "id": "fullmetal-alchemist-brotherhood",
@@ -269,7 +260,7 @@
       "isShonen": true,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "gintama",
@@ -278,7 +269,7 @@
       "isShonen": true,
       "era": "Golden Era (2000–2014)",
       "source": "original",
-      "characterCount": 3
+      "characterCount": 10
     },
     {
       "id": "gurren-lagann",
@@ -287,7 +278,7 @@
       "isShonen": false,
       "era": "Golden Era (2000–2014)",
       "source": "original",
-      "characterCount": 2
+      "characterCount": 10
     },
     {
       "id": "haikyu",
@@ -314,16 +305,7 @@
       "isShonen": true,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 2
-    },
-    {
-      "id": "high-school-dxd",
-      "title": "High School DxD",
-      "category": "Isekai & Fantasy",
-      "isShonen": false,
-      "era": "Golden Era (2000–2014)",
-      "source": "original",
-      "characterCount": 3
+      "characterCount": 10
     },
     {
       "id": "hunter-x-hunter",
@@ -368,7 +350,7 @@
       "isShonen": true,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "katekyo-hitman-reborn",
@@ -386,7 +368,7 @@
       "isShonen": false,
       "era": "Golden Era (2000–2014)",
       "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "kurokos-basketball",
@@ -422,7 +404,7 @@
       "isShonen": true,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "monster",
@@ -431,7 +413,7 @@
       "isShonen": false,
       "era": "Golden Era (2000–2014)",
       "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "mushoku-tensei",
@@ -440,7 +422,7 @@
       "isShonen": false,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "my-hero-academia",
@@ -467,16 +449,7 @@
       "isShonen": false,
       "era": "Classic (Pre-2000)",
       "source": "original",
-      "characterCount": 3
-    },
-    {
-      "id": "nippon-sangoku",
-      "title": "Nippon Sangoku",
-      "category": "Seinen & Sci-Fi",
-      "isShonen": false,
-      "era": "Modern (2015+)",
-      "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "no-game-no-life",
@@ -485,7 +458,7 @@
       "isShonen": false,
       "era": "Golden Era (2000–2014)",
       "source": "original",
-      "characterCount": 2
+      "characterCount": 10
     },
     {
       "id": "noragami",
@@ -521,7 +494,7 @@
       "isShonen": false,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 2
+      "characterCount": 10
     },
     {
       "id": "rezero",
@@ -530,7 +503,7 @@
       "isShonen": false,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 4
+      "characterCount": 10
     },
     {
       "id": "rurouni-kenshin",
@@ -548,7 +521,7 @@
       "isShonen": false,
       "era": "Classic (Pre-2000)",
       "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "saint-seiya",
@@ -611,7 +584,7 @@
       "isShonen": true,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 5
+      "characterCount": 10
     },
     {
       "id": "soul-eater",
@@ -620,7 +593,7 @@
       "isShonen": true,
       "era": "Golden Era (2000–2014)",
       "source": "original",
-      "characterCount": 8
+      "characterCount": 10
     },
     {
       "id": "spy-x-family",
@@ -629,7 +602,7 @@
       "isShonen": true,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 3
+      "characterCount": 10
     },
     {
       "id": "sword-art-online",
@@ -638,7 +611,7 @@
       "isShonen": false,
       "era": "Golden Era (2000–2014)",
       "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "that-time-i-got-reincarnated-as-a-slime",
@@ -647,7 +620,7 @@
       "isShonen": true,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 2
+      "characterCount": 10
     },
     {
       "id": "the-disastrous-life-of-saiki-k",
@@ -656,25 +629,7 @@
       "isShonen": true,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 2
-    },
-    {
-      "id": "the-god-of-high-school",
-      "title": "The God of High School",
-      "category": "Battle Shonen",
-      "isShonen": true,
-      "era": "Modern (2015+)",
-      "source": "original",
-      "characterCount": 1
-    },
-    {
-      "id": "the-misfit-of-demon-king-academy",
-      "title": "The Misfit of Demon King Academy",
-      "category": "Isekai & Fantasy",
-      "isShonen": false,
-      "era": "Modern (2015+)",
-      "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "the-promised-neverland",
@@ -692,7 +647,7 @@
       "isShonen": false,
       "era": "Golden Era (2000–2014)",
       "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "tokyo-revengers",
@@ -701,7 +656,7 @@
       "isShonen": true,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 3
+      "characterCount": 10
     },
     {
       "id": "toriko",
@@ -728,7 +683,7 @@
       "isShonen": false,
       "era": "Modern (2015+)",
       "source": "original",
-      "characterCount": 2
+      "characterCount": 10
     },
     {
       "id": "wind-breaker",
@@ -755,7 +710,7 @@
       "isShonen": true,
       "era": "Classic (Pre-2000)",
       "source": "original",
-      "characterCount": 1
+      "characterCount": 10
     },
     {
       "id": "zatch-bell",
@@ -4298,21 +4253,6 @@
       }
     },
     {
-      "id": "jin-mori",
-      "name": "Jin Mori",
-      "anime": "The God of High School",
-      "imageUrl": "characters/jin-mori.webp",
-      "source": "original",
-      "stats": {
-        "leadership": 85,
-        "power": 99,
-        "utility": 88,
-        "speed": 99,
-        "iq": 72,
-        "defense": 98
-      }
-    },
-    {
       "id": "sailor-moon",
       "name": "Usagi Tsukino",
       "anime": "Sailor Moon",
@@ -4324,21 +4264,6 @@
         "utility": 99,
         "speed": 92,
         "iq": 72,
-        "defense": 99
-      }
-    },
-    {
-      "id": "anos-voldigoad",
-      "name": "Anos Voldigoad",
-      "anime": "The Misfit of Demon King Academy",
-      "imageUrl": "characters/anos-voldigoad.webp",
-      "source": "original",
-      "stats": {
-        "leadership": 99,
-        "power": 99,
-        "utility": 99,
-        "speed": 98,
-        "iq": 95,
         "defense": 99
       }
     },
@@ -4400,21 +4325,6 @@
         "speed": 80,
         "iq": 81,
         "defense": 89
-      }
-    },
-    {
-      "id": "aoteru-misumi",
-      "name": "Aoteru Misumi",
-      "anime": "Nippon Sangoku",
-      "imageUrl": "characters/aoteru-misumi.webp",
-      "source": "original",
-      "stats": {
-        "leadership": 97,
-        "power": 45,
-        "utility": 77,
-        "speed": 40,
-        "iq": 99,
-        "defense": 40
       }
     },
     {
@@ -6137,61 +6047,6 @@
       }
     },
     {
-      "id": "issei-hyoudou",
-      "name": "Issei Hyoudou",
-      "anime": "High School DxD",
-      "imageUrl": "characters/issei-hyoudou.webp",
-      "source": "original",
-      "stats": {
-        "leadership": 80,
-        "power": 95,
-        "utility": 82,
-        "speed": 82,
-        "iq": 60,
-        "defense": 95
-      }
-    },
-    {
-      "id": "rias-gremory",
-      "name": "Rias Gremory",
-      "anime": "High School DxD",
-      "imageUrl": "characters/rias-gremory.webp",
-      "source": "original",
-      "stats": {
-        "leadership": 96,
-        "power": 90,
-        "utility": 92,
-        "speed": 75,
-        "iq": 88,
-        "defense": 82
-      },
-      "dynamicDuos": [
-        {
-          "partnerId": "issei-hyoudou",
-          "tier": "Linked"
-        },
-        {
-          "partnerId": "akeno-himejima",
-          "tier": "Iconic"
-        }
-      ]
-    },
-    {
-      "id": "akeno-himejima",
-      "name": "Akeno Himejima",
-      "anime": "High School DxD",
-      "imageUrl": "characters/akeno-himejima.webp",
-      "source": "original",
-      "stats": {
-        "leadership": 72,
-        "power": 92,
-        "utility": 90,
-        "speed": 82,
-        "iq": 82,
-        "defense": 78
-      }
-    },
-    {
       "id": "takemichi-hanagaki",
       "name": "Takemichi Hanagaki",
       "anime": "Tokyo Revengers",
@@ -6935,51 +6790,6 @@
         "speed": 83,
         "iq": 70,
         "defense": 77
-      }
-    },
-    {
-      "id": "akame",
-      "name": "Akame",
-      "anime": "Akame ga Kill!",
-      "imageUrl": "characters/akame.webp",
-      "source": "original",
-      "stats": {
-        "leadership": 82,
-        "power": 94,
-        "utility": 92,
-        "speed": 98,
-        "iq": 88,
-        "defense": 84
-      }
-    },
-    {
-      "id": "tatsumi",
-      "name": "Tatsumi",
-      "anime": "Akame ga Kill!",
-      "imageUrl": "characters/tatsumi.webp",
-      "source": "original",
-      "stats": {
-        "leadership": 90,
-        "power": 97,
-        "utility": 88,
-        "speed": 95,
-        "iq": 82,
-        "defense": 98
-      }
-    },
-    {
-      "id": "esdeath",
-      "name": "Esdeath",
-      "anime": "Akame ga Kill!",
-      "imageUrl": "characters/esdeath.webp",
-      "source": "original",
-      "stats": {
-        "leadership": 98,
-        "power": 95,
-        "utility": 98,
-        "speed": 95,
-        "iq": 95,
-        "defense": 90
       }
     },
     {
@@ -11038,6 +10848,4904 @@
         "iq": 85,
         "defense": 85
       }
+    },
+    {
+      "id": "nagisa-shiota",
+      "name": "Nagisa Shiota",
+      "anime": "Assassination Classroom",
+      "imageUrl": "characters/nagisa-shiota.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 70,
+        "utility": 82,
+        "speed": 86,
+        "iq": 88,
+        "defense": 60
+      },
+      "rarity": {
+        "type": "Ultra",
+        "position": "Assassin"
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "korosensei",
+          "tier": "Iconic"
+        },
+        {
+          "partnerId": "karma-akabane",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "karma-akabane",
+      "name": "Karma Akabane",
+      "anime": "Assassination Classroom",
+      "imageUrl": "characters/karma-akabane.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 84,
+        "utility": 84,
+        "speed": 86,
+        "iq": 93,
+        "defense": 75
+      }
+    },
+    {
+      "id": "tadaomi-karasuma",
+      "name": "Tadaomi Karasuma",
+      "anime": "Assassination Classroom",
+      "imageUrl": "characters/tadaomi-karasuma.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 92,
+        "power": 90,
+        "utility": 78,
+        "speed": 88,
+        "iq": 88,
+        "defense": 88
+      }
+    },
+    {
+      "id": "irina-jelavic",
+      "name": "Irina Jelavic",
+      "anime": "Assassination Classroom",
+      "imageUrl": "characters/irina-jelavic.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 55,
+        "power": 65,
+        "utility": 86,
+        "speed": 72,
+        "iq": 80,
+        "defense": 55
+      }
+    },
+    {
+      "id": "kaede-kayano",
+      "name": "Kaede Kayano",
+      "anime": "Assassination Classroom",
+      "imageUrl": "characters/kaede-kayano.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 65,
+        "power": 72,
+        "utility": 80,
+        "speed": 82,
+        "iq": 76,
+        "defense": 62
+      }
+    },
+    {
+      "id": "itona-horibe",
+      "name": "Itona Horibe",
+      "anime": "Assassination Classroom",
+      "imageUrl": "characters/itona-horibe.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 45,
+        "power": 88,
+        "utility": 74,
+        "speed": 84,
+        "iq": 72,
+        "defense": 78
+      }
+    },
+    {
+      "id": "ritsu",
+      "name": "Ritsu",
+      "anime": "Assassination Classroom",
+      "imageUrl": "characters/ritsu.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 60,
+        "power": 30,
+        "utility": 95,
+        "speed": 60,
+        "iq": 96,
+        "defense": 70
+      }
+    },
+    {
+      "id": "yuma-isogai",
+      "name": "Yuma Isogai",
+      "anime": "Assassination Classroom",
+      "imageUrl": "characters/yuma-isogai.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 72,
+        "utility": 72,
+        "speed": 76,
+        "iq": 76,
+        "defense": 70
+      }
+    },
+    {
+      "id": "gakushu-asano",
+      "name": "Gakushu Asano",
+      "anime": "Assassination Classroom",
+      "imageUrl": "characters/gakushu-asano.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 90,
+        "power": 62,
+        "utility": 80,
+        "speed": 66,
+        "iq": 95,
+        "defense": 58
+      }
+    },
+    {
+      "id": "jack-hanma",
+      "name": "Jack Hanma",
+      "anime": "Baki",
+      "imageUrl": "characters/jack-hanma.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 50,
+        "power": 95,
+        "utility": 55,
+        "speed": 84,
+        "iq": 72,
+        "defense": 92
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "baki-hanma",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "kaoru-hanayama",
+      "name": "Kaoru Hanayama",
+      "anime": "Baki",
+      "imageUrl": "characters/kaoru-hanayama.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 85,
+        "power": 94,
+        "utility": 35,
+        "speed": 68,
+        "iq": 65,
+        "defense": 97
+      }
+    },
+    {
+      "id": "biscuit-oliva",
+      "name": "Biscuit Oliva",
+      "anime": "Baki",
+      "imageUrl": "characters/biscuit-oliva.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 95,
+        "utility": 45,
+        "speed": 76,
+        "iq": 78,
+        "defense": 96
+      }
+    },
+    {
+      "id": "retsu-kaioh",
+      "name": "Retsu Kaioh",
+      "anime": "Baki",
+      "imageUrl": "characters/retsu-kaioh.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 74,
+        "power": 89,
+        "utility": 82,
+        "speed": 88,
+        "iq": 88,
+        "defense": 84
+      }
+    },
+    {
+      "id": "doppo-orochi",
+      "name": "Doppo Orochi",
+      "anime": "Baki",
+      "imageUrl": "characters/doppo-orochi.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 88,
+        "utility": 72,
+        "speed": 80,
+        "iq": 86,
+        "defense": 85
+      }
+    },
+    {
+      "id": "gouki-shibukawa",
+      "name": "Gouki Shibukawa",
+      "anime": "Baki",
+      "imageUrl": "characters/gouki-shibukawa.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 70,
+        "power": 70,
+        "utility": 92,
+        "speed": 82,
+        "iq": 90,
+        "defense": 84
+      }
+    },
+    {
+      "id": "katsumi-orochi",
+      "name": "Katsumi Orochi",
+      "anime": "Baki",
+      "imageUrl": "characters/katsumi-orochi.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 70,
+        "power": 89,
+        "utility": 68,
+        "speed": 90,
+        "iq": 76,
+        "defense": 78
+      }
+    },
+    {
+      "id": "izo-motobe",
+      "name": "Izo Motobe",
+      "anime": "Baki",
+      "imageUrl": "characters/izo-motobe.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 68,
+        "power": 78,
+        "utility": 94,
+        "speed": 78,
+        "iq": 92,
+        "defense": 76
+      }
+    },
+    {
+      "id": "casca",
+      "name": "Casca",
+      "anime": "Berserk",
+      "imageUrl": "characters/casca.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 82,
+        "utility": 65,
+        "speed": 84,
+        "iq": 80,
+        "defense": 76
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "guts",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "schierke",
+      "name": "Schierke",
+      "anime": "Berserk",
+      "imageUrl": "characters/schierke.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 68,
+        "power": 80,
+        "utility": 96,
+        "speed": 55,
+        "iq": 94,
+        "defense": 72
+      }
+    },
+    {
+      "id": "skull-knight",
+      "name": "Skull Knight",
+      "anime": "Berserk",
+      "imageUrl": "characters/skull-knight.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 96,
+        "utility": 88,
+        "speed": 91,
+        "iq": 90,
+        "defense": 95
+      },
+      "rarity": {
+        "type": "Ultra",
+        "position": "Vanguard"
+      }
+    },
+    {
+      "id": "nosferatu-zodd",
+      "name": "Nosferatu Zodd",
+      "anime": "Berserk",
+      "imageUrl": "characters/nosferatu-zodd.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 97,
+        "utility": 40,
+        "speed": 86,
+        "iq": 76,
+        "defense": 94
+      }
+    },
+    {
+      "id": "serpico",
+      "name": "Serpico",
+      "anime": "Berserk",
+      "imageUrl": "characters/serpico.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 68,
+        "power": 80,
+        "utility": 82,
+        "speed": 90,
+        "iq": 88,
+        "defense": 75
+      }
+    },
+    {
+      "id": "farnese",
+      "name": "Farnese",
+      "anime": "Berserk",
+      "imageUrl": "characters/farnese.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 68,
+        "power": 40,
+        "utility": 76,
+        "speed": 48,
+        "iq": 74,
+        "defense": 62
+      }
+    },
+    {
+      "id": "judeau",
+      "name": "Judeau",
+      "anime": "Berserk",
+      "imageUrl": "characters/judeau.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 66,
+        "utility": 85,
+        "speed": 82,
+        "iq": 84,
+        "defense": 64
+      }
+    },
+    {
+      "id": "puck",
+      "name": "Puck",
+      "anime": "Berserk",
+      "imageUrl": "characters/puck.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 40,
+        "power": 25,
+        "utility": 88,
+        "speed": 90,
+        "iq": 72,
+        "defense": 50
+      }
+    },
+    {
+      "id": "shiro-fujimoto",
+      "name": "Shiro Fujimoto",
+      "anime": "Blue Exorcist",
+      "imageUrl": "characters/shiro-fujimoto.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 95,
+        "power": 92,
+        "utility": 88,
+        "speed": 82,
+        "iq": 90,
+        "defense": 86
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "rin-okumura",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "mephisto-pheles",
+      "name": "Mephisto Pheles",
+      "anime": "Blue Exorcist",
+      "imageUrl": "characters/mephisto-pheles.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 92,
+        "power": 88,
+        "utility": 96,
+        "speed": 78,
+        "iq": 97,
+        "defense": 84
+      }
+    },
+    {
+      "id": "shura-kirigakure",
+      "name": "Shura Kirigakure",
+      "anime": "Blue Exorcist",
+      "imageUrl": "characters/shura-kirigakure.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 87,
+        "utility": 82,
+        "speed": 88,
+        "iq": 80,
+        "defense": 78
+      }
+    },
+    {
+      "id": "shiemi-moriyama",
+      "name": "Shiemi Moriyama",
+      "anime": "Blue Exorcist",
+      "imageUrl": "characters/shiemi-moriyama.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 62,
+        "power": 64,
+        "utility": 88,
+        "speed": 58,
+        "iq": 70,
+        "defense": 72
+      }
+    },
+    {
+      "id": "ryuji-suguro",
+      "name": "Ryuji Suguro",
+      "anime": "Blue Exorcist",
+      "imageUrl": "characters/ryuji-suguro.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 80,
+        "power": 80,
+        "utility": 74,
+        "speed": 70,
+        "iq": 86,
+        "defense": 76
+      }
+    },
+    {
+      "id": "izumo-kamiki",
+      "name": "Izumo Kamiki",
+      "anime": "Blue Exorcist",
+      "imageUrl": "characters/izumo-kamiki.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 64,
+        "power": 78,
+        "utility": 84,
+        "speed": 72,
+        "iq": 78,
+        "defense": 70
+      }
+    },
+    {
+      "id": "renzo-shima",
+      "name": "Renzo Shima",
+      "anime": "Blue Exorcist",
+      "imageUrl": "characters/renzo-shima.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 55,
+        "power": 76,
+        "utility": 80,
+        "speed": 84,
+        "iq": 78,
+        "defense": 68
+      }
+    },
+    {
+      "id": "amaimon",
+      "name": "Amaimon",
+      "anime": "Blue Exorcist",
+      "imageUrl": "characters/amaimon.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 60,
+        "power": 91,
+        "utility": 72,
+        "speed": 86,
+        "iq": 68,
+        "defense": 88
+      }
+    },
+    {
+      "id": "meguru-bachira",
+      "name": "Meguru Bachira",
+      "anime": "Blue Lock",
+      "imageUrl": "characters/meguru-bachira.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 62,
+        "utility": 92,
+        "speed": 90,
+        "iq": 84,
+        "defense": 42
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "isagi-yoichi",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "seishiro-nagi",
+      "name": "Seishiro Nagi",
+      "anime": "Blue Lock",
+      "imageUrl": "characters/seishiro-nagi.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 52,
+        "power": 78,
+        "utility": 95,
+        "speed": 76,
+        "iq": 84,
+        "defense": 48
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "reo-mikage",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "sae-itoshi",
+      "name": "Sae Itoshi",
+      "anime": "Blue Lock",
+      "imageUrl": "characters/sae-itoshi.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 72,
+        "utility": 96,
+        "speed": 84,
+        "iq": 97,
+        "defense": 58
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "rin-itoshi",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "shoei-barou",
+      "name": "Shoei Barou",
+      "anime": "Blue Lock",
+      "imageUrl": "characters/shoei-barou.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 92,
+        "utility": 68,
+        "speed": 82,
+        "iq": 74,
+        "defense": 66
+      }
+    },
+    {
+      "id": "hyoma-chigiri",
+      "name": "Hyoma Chigiri",
+      "anime": "Blue Lock",
+      "imageUrl": "characters/hyoma-chigiri.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 64,
+        "power": 65,
+        "utility": 76,
+        "speed": 99,
+        "iq": 78,
+        "defense": 55
+      }
+    },
+    {
+      "id": "reo-mikage",
+      "name": "Reo Mikage",
+      "anime": "Blue Lock",
+      "imageUrl": "characters/reo-mikage.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 72,
+        "utility": 93,
+        "speed": 78,
+        "iq": 90,
+        "defense": 76
+      }
+    },
+    {
+      "id": "rensuke-kunigami",
+      "name": "Rensuke Kunigami",
+      "anime": "Blue Lock",
+      "imageUrl": "characters/rensuke-kunigami.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 68,
+        "power": 90,
+        "utility": 58,
+        "speed": 78,
+        "iq": 66,
+        "defense": 84
+      }
+    },
+    {
+      "id": "suzune-horikita",
+      "name": "Suzune Horikita",
+      "anime": "Classroom of the Elite",
+      "imageUrl": "characters/suzune-horikita.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 62,
+        "utility": 78,
+        "speed": 68,
+        "iq": 90,
+        "defense": 64
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "kiyotaka-ayanokoji",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "kei-karuizawa",
+      "name": "Kei Karuizawa",
+      "anime": "Classroom of the Elite",
+      "imageUrl": "characters/kei-karuizawa.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 30,
+        "utility": 88,
+        "speed": 58,
+        "iq": 82,
+        "defense": 68
+      }
+    },
+    {
+      "id": "arisu-sakayanagi",
+      "name": "Arisu Sakayanagi",
+      "anime": "Classroom of the Elite",
+      "imageUrl": "characters/arisu-sakayanagi.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 90,
+        "power": 12,
+        "utility": 86,
+        "speed": 15,
+        "iq": 97,
+        "defense": 25
+      }
+    },
+    {
+      "id": "honami-ichinose",
+      "name": "Honami Ichinose",
+      "anime": "Classroom of the Elite",
+      "imageUrl": "characters/honami-ichinose.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 92,
+        "power": 35,
+        "utility": 86,
+        "speed": 52,
+        "iq": 88,
+        "defense": 64
+      }
+    },
+    {
+      "id": "kakeru-ryuen",
+      "name": "Kakeru Ryuen",
+      "anime": "Classroom of the Elite",
+      "imageUrl": "characters/kakeru-ryuen.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 74,
+        "utility": 84,
+        "speed": 70,
+        "iq": 89,
+        "defense": 74
+      }
+    },
+    {
+      "id": "kikyo-kushida",
+      "name": "Kikyo Kushida",
+      "anime": "Classroom of the Elite",
+      "imageUrl": "characters/kikyo-kushida.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 50,
+        "utility": 85,
+        "speed": 62,
+        "iq": 82,
+        "defense": 56
+      }
+    },
+    {
+      "id": "rokusuke-koenji",
+      "name": "Rokusuke Koenji",
+      "anime": "Classroom of the Elite",
+      "imageUrl": "characters/rokusuke-koenji.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 35,
+        "power": 88,
+        "utility": 72,
+        "speed": 86,
+        "iq": 91,
+        "defense": 84
+      }
+    },
+    {
+      "id": "manabu-horikita",
+      "name": "Manabu Horikita",
+      "anime": "Classroom of the Elite",
+      "imageUrl": "characters/manabu-horikita.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 95,
+        "power": 78,
+        "utility": 84,
+        "speed": 78,
+        "iq": 94,
+        "defense": 76
+      }
+    },
+    {
+      "id": "ichika-amasawa",
+      "name": "Ichika Amasawa",
+      "anime": "Classroom of the Elite",
+      "imageUrl": "characters/ichika-amasawa.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 65,
+        "power": 76,
+        "utility": 86,
+        "speed": 84,
+        "iq": 94,
+        "defense": 74
+      }
+    },
+    {
+      "id": "c-c",
+      "name": "C.C.",
+      "anime": "Code Geass",
+      "imageUrl": "characters/c-c.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 74,
+        "utility": 94,
+        "speed": 72,
+        "iq": 90,
+        "defense": 95
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "lelouch-lamperouge",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "suzaku-kururugi",
+      "name": "Suzaku Kururugi",
+      "anime": "Code Geass",
+      "imageUrl": "characters/suzaku-kururugi.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 92,
+        "utility": 76,
+        "speed": 96,
+        "iq": 80,
+        "defense": 88
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "lelouch-lamperouge",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "kallen-kozuki",
+      "name": "Kallen Kozuki",
+      "anime": "Code Geass",
+      "imageUrl": "characters/kallen-kozuki.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 80,
+        "power": 93,
+        "utility": 74,
+        "speed": 92,
+        "iq": 78,
+        "defense": 84
+      }
+    },
+    {
+      "id": "schneizel-el-britannia",
+      "name": "Schneizel el Britannia",
+      "anime": "Code Geass",
+      "imageUrl": "characters/schneizel-el-britannia.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 94,
+        "power": 35,
+        "utility": 88,
+        "speed": 45,
+        "iq": 97,
+        "defense": 65
+      }
+    },
+    {
+      "id": "cornelia-li-britannia",
+      "name": "Cornelia li Britannia",
+      "anime": "Code Geass",
+      "imageUrl": "characters/cornelia-li-britannia.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 92,
+        "power": 86,
+        "utility": 76,
+        "speed": 80,
+        "iq": 86,
+        "defense": 82
+      }
+    },
+    {
+      "id": "jeremiah-gottwald",
+      "name": "Jeremiah Gottwald",
+      "anime": "Code Geass",
+      "imageUrl": "characters/jeremiah-gottwald.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 86,
+        "utility": 84,
+        "speed": 82,
+        "iq": 72,
+        "defense": 90
+      }
+    },
+    {
+      "id": "lloyd-asplund",
+      "name": "Lloyd Asplund",
+      "anime": "Code Geass",
+      "imageUrl": "characters/lloyd-asplund.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 60,
+        "power": 20,
+        "utility": 93,
+        "speed": 30,
+        "iq": 95,
+        "defense": 30
+      }
+    },
+    {
+      "id": "euphemia-li-britannia",
+      "name": "Euphemia li Britannia",
+      "anime": "Code Geass",
+      "imageUrl": "characters/euphemia-li-britannia.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 89,
+        "power": 35,
+        "utility": 84,
+        "speed": 48,
+        "iq": 78,
+        "defense": 52
+      }
+    },
+    {
+      "id": "li-xingke",
+      "name": "Li Xingke",
+      "anime": "Code Geass",
+      "imageUrl": "characters/li-xingke.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 90,
+        "power": 86,
+        "utility": 80,
+        "speed": 84,
+        "iq": 93,
+        "defense": 72
+      }
+    },
+    {
+      "id": "jet-black",
+      "name": "Jet Black",
+      "anime": "Cowboy Bebop",
+      "imageUrl": "characters/jet-black.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 76,
+        "utility": 74,
+        "speed": 64,
+        "iq": 82,
+        "defense": 80
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "spike-spiegel",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "faye-valentine",
+      "name": "Faye Valentine",
+      "anime": "Cowboy Bebop",
+      "imageUrl": "characters/faye-valentine.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 62,
+        "power": 62,
+        "utility": 78,
+        "speed": 78,
+        "iq": 80,
+        "defense": 58
+      }
+    },
+    {
+      "id": "ed-cowboy-bebop",
+      "name": "Ed",
+      "anime": "Cowboy Bebop",
+      "imageUrl": "characters/ed-cowboy-bebop.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 48,
+        "power": 25,
+        "utility": 95,
+        "speed": 82,
+        "iq": 94,
+        "defense": 45
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "ein",
+          "tier": "Linked"
+        }
+      ]
+    },
+    {
+      "id": "ein",
+      "name": "Ein",
+      "anime": "Cowboy Bebop",
+      "imageUrl": "characters/ein.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 40,
+        "power": 22,
+        "utility": 82,
+        "speed": 72,
+        "iq": 92,
+        "defense": 55
+      }
+    },
+    {
+      "id": "vicious",
+      "name": "Vicious",
+      "anime": "Cowboy Bebop",
+      "imageUrl": "characters/vicious.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 82,
+        "utility": 65,
+        "speed": 88,
+        "iq": 84,
+        "defense": 70
+      }
+    },
+    {
+      "id": "julia",
+      "name": "Julia",
+      "anime": "Cowboy Bebop",
+      "imageUrl": "characters/julia.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 65,
+        "power": 54,
+        "utility": 72,
+        "speed": 70,
+        "iq": 78,
+        "defense": 50
+      }
+    },
+    {
+      "id": "gren",
+      "name": "Gren",
+      "anime": "Cowboy Bebop",
+      "imageUrl": "characters/gren.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 62,
+        "power": 70,
+        "utility": 72,
+        "speed": 74,
+        "iq": 78,
+        "defense": 64
+      }
+    },
+    {
+      "id": "mad-pierrot",
+      "name": "Mad Pierrot",
+      "anime": "Cowboy Bebop",
+      "imageUrl": "characters/mad-pierrot.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 20,
+        "power": 90,
+        "utility": 80,
+        "speed": 76,
+        "iq": 55,
+        "defense": 92
+      }
+    },
+    {
+      "id": "andy-von-de-oniyate",
+      "name": "Andy Von de Oniyate",
+      "anime": "Cowboy Bebop",
+      "imageUrl": "characters/andy-von-de-oniyate.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 62,
+        "power": 72,
+        "utility": 60,
+        "speed": 78,
+        "iq": 58,
+        "defense": 68
+      }
+    },
+    {
+      "id": "maine",
+      "name": "Maine",
+      "anime": "Cyberpunk: Edgerunners",
+      "imageUrl": "characters/maine.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 90,
+        "power": 88,
+        "utility": 72,
+        "speed": 74,
+        "iq": 76,
+        "defense": 88
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "dorio",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "kiwi",
+      "name": "Kiwi",
+      "anime": "Cyberpunk: Edgerunners",
+      "imageUrl": "characters/kiwi.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 60,
+        "power": 45,
+        "utility": 92,
+        "speed": 66,
+        "iq": 90,
+        "defense": 60
+      }
+    },
+    {
+      "id": "dorio",
+      "name": "Dorio",
+      "anime": "Cyberpunk: Edgerunners",
+      "imageUrl": "characters/dorio.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 86,
+        "utility": 68,
+        "speed": 76,
+        "iq": 74,
+        "defense": 86
+      }
+    },
+    {
+      "id": "falco",
+      "name": "Falco",
+      "anime": "Cyberpunk: Edgerunners",
+      "imageUrl": "characters/falco.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 68,
+        "power": 64,
+        "utility": 86,
+        "speed": 90,
+        "iq": 80,
+        "defense": 70
+      }
+    },
+    {
+      "id": "faraday",
+      "name": "Faraday",
+      "anime": "Cyberpunk: Edgerunners",
+      "imageUrl": "characters/faraday.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 30,
+        "utility": 84,
+        "speed": 35,
+        "iq": 89,
+        "defense": 40
+      }
+    },
+    {
+      "id": "pilar",
+      "name": "Pilar",
+      "anime": "Cyberpunk: Edgerunners",
+      "imageUrl": "characters/pilar.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 45,
+        "power": 58,
+        "utility": 82,
+        "speed": 72,
+        "iq": 74,
+        "defense": 52
+      }
+    },
+    {
+      "id": "jiji",
+      "name": "Jiji",
+      "anime": "Dandadan",
+      "imageUrl": "characters/jiji.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 74,
+        "power": 82,
+        "utility": 76,
+        "speed": 84,
+        "iq": 72,
+        "defense": 78
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "evil-eye",
+          "tier": "Linked"
+        }
+      ]
+    },
+    {
+      "id": "turbo-granny",
+      "name": "Turbo Granny",
+      "anime": "Dandadan",
+      "imageUrl": "characters/turbo-granny.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 65,
+        "power": 80,
+        "utility": 88,
+        "speed": 95,
+        "iq": 86,
+        "defense": 72
+      },
+      "rarity": {
+        "type": "Ultra",
+        "position": "Scout"
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "okarun",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "evil-eye",
+      "name": "Evil Eye",
+      "anime": "Dandadan",
+      "imageUrl": "characters/evil-eye.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 35,
+        "power": 94,
+        "utility": 74,
+        "speed": 90,
+        "iq": 60,
+        "defense": 90
+      }
+    },
+    {
+      "id": "vamola",
+      "name": "Vamola",
+      "anime": "Dandadan",
+      "imageUrl": "characters/vamola.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 62,
+        "power": 86,
+        "utility": 84,
+        "speed": 78,
+        "iq": 70,
+        "defense": 90
+      }
+    },
+    {
+      "id": "kinta-sakata",
+      "name": "Kinta Sakata",
+      "anime": "Dandadan",
+      "imageUrl": "characters/kinta-sakata.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 58,
+        "power": 78,
+        "utility": 84,
+        "speed": 55,
+        "iq": 74,
+        "defense": 76
+      }
+    },
+    {
+      "id": "peeny-weeny",
+      "name": "Peeny-Weeny",
+      "anime": "Dandadan",
+      "imageUrl": "characters/peeny-weeny.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 55,
+        "power": 85,
+        "utility": 72,
+        "speed": 86,
+        "iq": 68,
+        "defense": 82
+      }
+    },
+    {
+      "id": "ryuk",
+      "name": "Ryuk",
+      "anime": "Death Note",
+      "imageUrl": "characters/ryuk.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 30,
+        "power": 75,
+        "utility": 92,
+        "speed": 78,
+        "iq": 82,
+        "defense": 99
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "light-yagami",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "near",
+      "name": "Near",
+      "anime": "Death Note",
+      "imageUrl": "characters/near.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 12,
+        "utility": 82,
+        "speed": 18,
+        "iq": 97,
+        "defense": 25
+      }
+    },
+    {
+      "id": "mello",
+      "name": "Mello",
+      "anime": "Death Note",
+      "imageUrl": "characters/mello.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 58,
+        "utility": 84,
+        "speed": 66,
+        "iq": 93,
+        "defense": 45
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "near",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "misa-amane",
+      "name": "Misa Amane",
+      "anime": "Death Note",
+      "imageUrl": "characters/misa-amane.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 55,
+        "power": 25,
+        "utility": 88,
+        "speed": 58,
+        "iq": 70,
+        "defense": 35
+      }
+    },
+    {
+      "id": "teru-mikami",
+      "name": "Teru Mikami",
+      "anime": "Death Note",
+      "imageUrl": "characters/teru-mikami.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 45,
+        "utility": 86,
+        "speed": 52,
+        "iq": 90,
+        "defense": 42
+      }
+    },
+    {
+      "id": "soichiro-yagami",
+      "name": "Soichiro Yagami",
+      "anime": "Death Note",
+      "imageUrl": "characters/soichiro-yagami.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 92,
+        "power": 62,
+        "utility": 72,
+        "speed": 58,
+        "iq": 84,
+        "defense": 76
+      }
+    },
+    {
+      "id": "touta-matsuda",
+      "name": "Touta Matsuda",
+      "anime": "Death Note",
+      "imageUrl": "characters/touta-matsuda.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 58,
+        "power": 54,
+        "utility": 74,
+        "speed": 70,
+        "iq": 68,
+        "defense": 60
+      }
+    },
+    {
+      "id": "rem-death-note",
+      "name": "Rem",
+      "anime": "Death Note",
+      "imageUrl": "characters/rem-death-note.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 50,
+        "power": 72,
+        "utility": 90,
+        "speed": 72,
+        "iq": 86,
+        "defense": 96
+      }
+    },
+    {
+      "id": "gen-asagiri",
+      "name": "Gen Asagiri",
+      "anime": "Dr. Stone",
+      "imageUrl": "characters/gen-asagiri.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 38,
+        "utility": 94,
+        "speed": 62,
+        "iq": 92,
+        "defense": 50
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "senku-ishigami",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "kohaku",
+      "name": "Kohaku",
+      "anime": "Dr. Stone",
+      "imageUrl": "characters/kohaku.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 86,
+        "utility": 74,
+        "speed": 92,
+        "iq": 78,
+        "defense": 78
+      }
+    },
+    {
+      "id": "chrome",
+      "name": "Chrome",
+      "anime": "Dr. Stone",
+      "imageUrl": "characters/chrome.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 74,
+        "power": 52,
+        "utility": 90,
+        "speed": 64,
+        "iq": 90,
+        "defense": 56
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "senku-ishigami",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "tsukasa-shishio",
+      "name": "Tsukasa Shishio",
+      "anime": "Dr. Stone",
+      "imageUrl": "characters/tsukasa-shishio.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 92,
+        "power": 96,
+        "utility": 65,
+        "speed": 88,
+        "iq": 86,
+        "defense": 90
+      }
+    },
+    {
+      "id": "suika",
+      "name": "Suika",
+      "anime": "Dr. Stone",
+      "imageUrl": "characters/suika.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 62,
+        "power": 30,
+        "utility": 88,
+        "speed": 78,
+        "iq": 82,
+        "defense": 68
+      }
+    },
+    {
+      "id": "ukyo-saionji",
+      "name": "Ukyo Saionji",
+      "anime": "Dr. Stone",
+      "imageUrl": "characters/ukyo-saionji.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 80,
+        "power": 72,
+        "utility": 88,
+        "speed": 82,
+        "iq": 88,
+        "defense": 68
+      }
+    },
+    {
+      "id": "kaseki",
+      "name": "Kaseki",
+      "anime": "Dr. Stone",
+      "imageUrl": "characters/kaseki.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 62,
+        "power": 64,
+        "utility": 96,
+        "speed": 45,
+        "iq": 86,
+        "defense": 66
+      }
+    },
+    {
+      "id": "taiju-oki",
+      "name": "Taiju Oki",
+      "anime": "Dr. Stone",
+      "imageUrl": "characters/taiju-oki.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 86,
+        "utility": 74,
+        "speed": 66,
+        "iq": 50,
+        "defense": 95
+      }
+    },
+    {
+      "id": "hyoga",
+      "name": "Hyoga",
+      "anime": "Dr. Stone",
+      "imageUrl": "characters/hyoga.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 92,
+        "utility": 76,
+        "speed": 90,
+        "iq": 86,
+        "defense": 82
+      }
+    },
+    {
+      "id": "rin-tohsaka",
+      "name": "Rin Tohsaka",
+      "anime": "Fate",
+      "imageUrl": "characters/rin-tohsaka.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 80,
+        "utility": 90,
+        "speed": 74,
+        "iq": 92,
+        "defense": 72
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "archer-fate",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "archer-fate",
+      "name": "Archer",
+      "anime": "Fate",
+      "imageUrl": "characters/archer-fate.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 88,
+        "utility": 92,
+        "speed": 86,
+        "iq": 90,
+        "defense": 82
+      }
+    },
+    {
+      "id": "kirei-kotomine",
+      "name": "Kirei Kotomine",
+      "anime": "Fate",
+      "imageUrl": "characters/kirei-kotomine.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 88,
+        "utility": 86,
+        "speed": 84,
+        "iq": 92,
+        "defense": 88
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "kiritsugu-emiya",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "cu-chulainn",
+      "name": "Cu Chulainn",
+      "anime": "Fate",
+      "imageUrl": "characters/cu-chulainn.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 90,
+        "utility": 78,
+        "speed": 95,
+        "iq": 80,
+        "defense": 84
+      }
+    },
+    {
+      "id": "iskandar",
+      "name": "Iskandar",
+      "anime": "Fate",
+      "imageUrl": "characters/iskandar.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 98,
+        "power": 92,
+        "utility": 90,
+        "speed": 82,
+        "iq": 84,
+        "defense": 90
+      }
+    },
+    {
+      "id": "illyasviel-von-einzbern",
+      "name": "Illyasviel von Einzbern",
+      "anime": "Fate",
+      "imageUrl": "characters/illyasviel-von-einzbern.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 66,
+        "power": 82,
+        "utility": 88,
+        "speed": 58,
+        "iq": 84,
+        "defense": 68
+      }
+    },
+    {
+      "id": "eisen",
+      "name": "Eisen",
+      "anime": "Frieren: Beyond Journey's End",
+      "imageUrl": "characters/eisen.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 92,
+        "utility": 70,
+        "speed": 72,
+        "iq": 80,
+        "defense": 96
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "himmel",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "heiter",
+      "name": "Heiter",
+      "anime": "Frieren: Beyond Journey's End",
+      "imageUrl": "characters/heiter.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 62,
+        "utility": 95,
+        "speed": 60,
+        "iq": 86,
+        "defense": 82
+      }
+    },
+    {
+      "id": "serie",
+      "name": "Serie",
+      "anime": "Frieren: Beyond Journey's End",
+      "imageUrl": "characters/serie.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 92,
+        "power": 98,
+        "utility": 99,
+        "speed": 88,
+        "iq": 98,
+        "defense": 92
+      },
+      "rarity": {
+        "type": "Ultra",
+        "position": "Strategist"
+      }
+    },
+    {
+      "id": "flamme",
+      "name": "Flamme",
+      "anime": "Frieren: Beyond Journey's End",
+      "imageUrl": "characters/flamme.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 90,
+        "power": 92,
+        "utility": 96,
+        "speed": 82,
+        "iq": 97,
+        "defense": 86
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "frieren",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "ubel",
+      "name": "Ubel",
+      "anime": "Frieren: Beyond Journey's End",
+      "imageUrl": "characters/ubel.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 55,
+        "power": 88,
+        "utility": 86,
+        "speed": 86,
+        "iq": 84,
+        "defense": 74
+      }
+    },
+    {
+      "id": "denken",
+      "name": "Denken",
+      "anime": "Frieren: Beyond Journey's End",
+      "imageUrl": "characters/denken.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 86,
+        "utility": 86,
+        "speed": 72,
+        "iq": 92,
+        "defense": 82
+      }
+    },
+    {
+      "id": "enjin",
+      "name": "Enjin",
+      "anime": "Gachiakuta",
+      "imageUrl": "characters/enjin.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 92,
+        "power": 88,
+        "utility": 80,
+        "speed": 84,
+        "iq": 86,
+        "defense": 84
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "rudo",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "riyo-reaper",
+      "name": "Riyo Reaper",
+      "anime": "Gachiakuta",
+      "imageUrl": "characters/riyo-reaper.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 68,
+        "power": 86,
+        "utility": 76,
+        "speed": 92,
+        "iq": 80,
+        "defense": 76
+      }
+    },
+    {
+      "id": "zanka-nijiku",
+      "name": "Zanka Nijiku",
+      "anime": "Gachiakuta",
+      "imageUrl": "characters/zanka-nijiku.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 86,
+        "utility": 74,
+        "speed": 86,
+        "iq": 84,
+        "defense": 80
+      }
+    },
+    {
+      "id": "jabber-wonger",
+      "name": "Jabber Wonger",
+      "anime": "Gachiakuta",
+      "imageUrl": "characters/jabber-wonger.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 45,
+        "power": 89,
+        "utility": 82,
+        "speed": 91,
+        "iq": 76,
+        "defense": 80
+      }
+    },
+    {
+      "id": "zodyl-typhon",
+      "name": "Zodyl Typhon",
+      "anime": "Gachiakuta",
+      "imageUrl": "characters/zodyl-typhon.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 92,
+        "power": 92,
+        "utility": 86,
+        "speed": 82,
+        "iq": 93,
+        "defense": 88
+      }
+    },
+    {
+      "id": "tamsy-caines",
+      "name": "Tamsy Caines",
+      "anime": "Gachiakuta",
+      "imageUrl": "characters/tamsy-caines.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 86,
+        "utility": 88,
+        "speed": 80,
+        "iq": 90,
+        "defense": 78
+      }
+    },
+    {
+      "id": "semiu-grier",
+      "name": "Semiu Grier",
+      "anime": "Gachiakuta",
+      "imageUrl": "characters/semiu-grier.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 72,
+        "utility": 90,
+        "speed": 80,
+        "iq": 88,
+        "defense": 74
+      }
+    },
+    {
+      "id": "amo-empool",
+      "name": "Amo Empool",
+      "anime": "Gachiakuta",
+      "imageUrl": "characters/amo-empool.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 42,
+        "power": 76,
+        "utility": 88,
+        "speed": 70,
+        "iq": 74,
+        "defense": 64
+      }
+    },
+    {
+      "id": "guita-heavy-fantasia",
+      "name": "Guita Heavy Fantasia",
+      "anime": "Gachiakuta",
+      "imageUrl": "characters/guita-heavy-fantasia.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 52,
+        "power": 90,
+        "utility": 76,
+        "speed": 72,
+        "iq": 68,
+        "defense": 92
+      }
+    },
+    {
+      "id": "toshiro-hijikata",
+      "name": "Toshiro Hijikata",
+      "anime": "Gintama",
+      "imageUrl": "characters/toshiro-hijikata.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 89,
+        "power": 86,
+        "utility": 76,
+        "speed": 84,
+        "iq": 86,
+        "defense": 82
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "gintoki-sakata",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "sougo-okita",
+      "name": "Sougo Okita",
+      "anime": "Gintama",
+      "imageUrl": "characters/sougo-okita.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 89,
+        "utility": 78,
+        "speed": 93,
+        "iq": 84,
+        "defense": 78
+      }
+    },
+    {
+      "id": "kotaro-katsura",
+      "name": "Kotaro Katsura",
+      "anime": "Gintama",
+      "imageUrl": "characters/kotaro-katsura.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 88,
+        "utility": 84,
+        "speed": 86,
+        "iq": 84,
+        "defense": 82
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "gintoki-sakata",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "shinsuke-takasugi",
+      "name": "Shinsuke Takasugi",
+      "anime": "Gintama",
+      "imageUrl": "characters/shinsuke-takasugi.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 92,
+        "power": 91,
+        "utility": 82,
+        "speed": 90,
+        "iq": 93,
+        "defense": 84
+      }
+    },
+    {
+      "id": "kamui",
+      "name": "Kamui",
+      "anime": "Gintama",
+      "imageUrl": "characters/kamui.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 95,
+        "utility": 60,
+        "speed": 94,
+        "iq": 78,
+        "defense": 90
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "kagura",
+          "tier": "Linked"
+        }
+      ]
+    },
+    {
+      "id": "isao-kondo",
+      "name": "Isao Kondo",
+      "anime": "Gintama",
+      "imageUrl": "characters/isao-kondo.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 94,
+        "power": 84,
+        "utility": 68,
+        "speed": 76,
+        "iq": 74,
+        "defense": 86
+      }
+    },
+    {
+      "id": "tsukuyo",
+      "name": "Tsukuyo",
+      "anime": "Gintama",
+      "imageUrl": "characters/tsukuyo.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 80,
+        "power": 84,
+        "utility": 82,
+        "speed": 88,
+        "iq": 84,
+        "defense": 74
+      }
+    },
+    {
+      "id": "yoko-littner",
+      "name": "Yoko Littner",
+      "anime": "Gurren Lagann",
+      "imageUrl": "characters/yoko-littner.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 80,
+        "power": 84,
+        "utility": 80,
+        "speed": 88,
+        "iq": 84,
+        "defense": 74
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "kamina",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "nia-teppelin",
+      "name": "Nia Teppelin",
+      "anime": "Gurren Lagann",
+      "imageUrl": "characters/nia-teppelin.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 78,
+        "utility": 92,
+        "speed": 72,
+        "iq": 84,
+        "defense": 82
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "simon-gurren-lagann",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "viral",
+      "name": "Viral",
+      "anime": "Gurren Lagann",
+      "imageUrl": "characters/viral.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 90,
+        "utility": 72,
+        "speed": 88,
+        "iq": 80,
+        "defense": 88
+      }
+    },
+    {
+      "id": "kittan-bachika",
+      "name": "Kittan Bachika",
+      "anime": "Gurren Lagann",
+      "imageUrl": "characters/kittan-bachika.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 88,
+        "utility": 70,
+        "speed": 82,
+        "iq": 72,
+        "defense": 86
+      }
+    },
+    {
+      "id": "lordgenome",
+      "name": "Lordgenome",
+      "anime": "Gurren Lagann",
+      "imageUrl": "characters/lordgenome.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 94,
+        "power": 96,
+        "utility": 90,
+        "speed": 90,
+        "iq": 92,
+        "defense": 95
+      }
+    },
+    {
+      "id": "anti-spiral",
+      "name": "Anti-Spiral",
+      "anime": "Gurren Lagann",
+      "imageUrl": "characters/anti-spiral.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 94,
+        "power": 99,
+        "utility": 98,
+        "speed": 96,
+        "iq": 98,
+        "defense": 98
+      }
+    },
+    {
+      "id": "rossiu-adai",
+      "name": "Rossiu Adai",
+      "anime": "Gurren Lagann",
+      "imageUrl": "characters/rossiu-adai.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 55,
+        "utility": 86,
+        "speed": 58,
+        "iq": 93,
+        "defense": 68
+      }
+    },
+    {
+      "id": "leeron-littner",
+      "name": "Leeron Littner",
+      "anime": "Gurren Lagann",
+      "imageUrl": "characters/leeron-littner.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 30,
+        "utility": 96,
+        "speed": 45,
+        "iq": 94,
+        "defense": 52
+      }
+    },
+    {
+      "id": "yuzuriha",
+      "name": "Yuzuriha",
+      "anime": "Hell's Paradise",
+      "imageUrl": "characters/yuzuriha.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 68,
+        "power": 80,
+        "utility": 90,
+        "speed": 88,
+        "iq": 86,
+        "defense": 72
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "gabimaru",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "shion",
+      "name": "Shion",
+      "anime": "Hell's Paradise",
+      "imageUrl": "characters/shion.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 88,
+        "utility": 86,
+        "speed": 88,
+        "iq": 90,
+        "defense": 82
+      }
+    },
+    {
+      "id": "chobe-aza",
+      "name": "Chobe Aza",
+      "anime": "Hell's Paradise",
+      "imageUrl": "characters/chobe-aza.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 80,
+        "power": 91,
+        "utility": 74,
+        "speed": 88,
+        "iq": 86,
+        "defense": 92
+      }
+    },
+    {
+      "id": "tamiya-gantetsusai",
+      "name": "Tamiya Gantetsusai",
+      "anime": "Hell's Paradise",
+      "imageUrl": "characters/tamiya-gantetsusai.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 90,
+        "utility": 65,
+        "speed": 82,
+        "iq": 74,
+        "defense": 86
+      }
+    },
+    {
+      "id": "yamada-asaemon-shugen",
+      "name": "Yamada Asaemon Shugen",
+      "anime": "Hell's Paradise",
+      "imageUrl": "characters/yamada-asaemon-shugen.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 94,
+        "utility": 84,
+        "speed": 92,
+        "iq": 86,
+        "defense": 90
+      }
+    },
+    {
+      "id": "fuchi",
+      "name": "Fuchi",
+      "anime": "Hell's Paradise",
+      "imageUrl": "characters/fuchi.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 66,
+        "power": 62,
+        "utility": 92,
+        "speed": 68,
+        "iq": 91,
+        "defense": 66
+      }
+    },
+    {
+      "id": "tenza",
+      "name": "Tenza",
+      "anime": "Hell's Paradise",
+      "imageUrl": "characters/tenza.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 80,
+        "utility": 68,
+        "speed": 84,
+        "iq": 76,
+        "defense": 78
+      }
+    },
+    {
+      "id": "mei",
+      "name": "Mei",
+      "anime": "Hell's Paradise",
+      "imageUrl": "characters/mei.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 48,
+        "power": 70,
+        "utility": 92,
+        "speed": 72,
+        "iq": 74,
+        "defense": 78
+      }
+    },
+    {
+      "id": "mina-ashiro",
+      "name": "Mina Ashiro",
+      "anime": "Kaiju No. 8",
+      "imageUrl": "characters/mina-ashiro.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 94,
+        "power": 95,
+        "utility": 82,
+        "speed": 78,
+        "iq": 86,
+        "defense": 82
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "kafka-hibino",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "soshiro-hoshina",
+      "name": "Soshiro Hoshina",
+      "anime": "Kaiju No. 8",
+      "imageUrl": "characters/soshiro-hoshina.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 90,
+        "utility": 84,
+        "speed": 96,
+        "iq": 90,
+        "defense": 80
+      },
+      "rarity": {
+        "type": "Ultra",
+        "position": "Vice Captain"
+      }
+    },
+    {
+      "id": "kikoru-shinomiya",
+      "name": "Kikoru Shinomiya",
+      "anime": "Kaiju No. 8",
+      "imageUrl": "characters/kikoru-shinomiya.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 90,
+        "utility": 78,
+        "speed": 90,
+        "iq": 86,
+        "defense": 82
+      }
+    },
+    {
+      "id": "reno-ichikawa",
+      "name": "Reno Ichikawa",
+      "anime": "Kaiju No. 8",
+      "imageUrl": "characters/reno-ichikawa.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 74,
+        "power": 84,
+        "utility": 86,
+        "speed": 84,
+        "iq": 82,
+        "defense": 80
+      }
+    },
+    {
+      "id": "gen-narumi",
+      "name": "Gen Narumi",
+      "anime": "Kaiju No. 8",
+      "imageUrl": "characters/gen-narumi.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 96,
+        "utility": 88,
+        "speed": 94,
+        "iq": 92,
+        "defense": 86
+      }
+    },
+    {
+      "id": "isao-shinomiya",
+      "name": "Isao Shinomiya",
+      "anime": "Kaiju No. 8",
+      "imageUrl": "characters/isao-shinomiya.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 96,
+        "power": 94,
+        "utility": 80,
+        "speed": 80,
+        "iq": 90,
+        "defense": 94
+      }
+    },
+    {
+      "id": "kaiju-no-9",
+      "name": "Kaiju No. 9",
+      "anime": "Kaiju No. 8",
+      "imageUrl": "characters/kaiju-no-9.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 90,
+        "power": 94,
+        "utility": 95,
+        "speed": 84,
+        "iq": 96,
+        "defense": 92
+      }
+    },
+    {
+      "id": "kaiju-no-10",
+      "name": "Kaiju No. 10",
+      "anime": "Kaiju No. 8",
+      "imageUrl": "characters/kaiju-no-10.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 91,
+        "utility": 70,
+        "speed": 86,
+        "iq": 74,
+        "defense": 88
+      }
+    },
+    {
+      "id": "konomi-okonogi",
+      "name": "Konomi Okonogi",
+      "anime": "Kaiju No. 8",
+      "imageUrl": "characters/konomi-okonogi.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 25,
+        "utility": 92,
+        "speed": 45,
+        "iq": 90,
+        "defense": 52
+      }
+    },
+    {
+      "id": "kyou-kai",
+      "name": "Kyou Kai",
+      "anime": "Kingdom",
+      "imageUrl": "characters/kyou-kai.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 92,
+        "utility": 86,
+        "speed": 96,
+        "iq": 90,
+        "defense": 80
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "ri-shin",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "ei-sei",
+      "name": "Ei Sei",
+      "anime": "Kingdom",
+      "imageUrl": "characters/ei-sei.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 97,
+        "power": 62,
+        "utility": 84,
+        "speed": 60,
+        "iq": 90,
+        "defense": 66
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "ri-shin",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "ouki",
+      "name": "Ouki",
+      "anime": "Kingdom",
+      "imageUrl": "characters/ouki.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 97,
+        "power": 95,
+        "utility": 84,
+        "speed": 86,
+        "iq": 92,
+        "defense": 94
+      },
+      "rarity": {
+        "type": "Ultra",
+        "position": "Captain"
+      }
+    },
+    {
+      "id": "riboku",
+      "name": "Riboku",
+      "anime": "Kingdom",
+      "imageUrl": "characters/riboku.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 96,
+        "power": 78,
+        "utility": 94,
+        "speed": 78,
+        "iq": 99,
+        "defense": 78
+      }
+    },
+    {
+      "id": "kanki",
+      "name": "Kanki",
+      "anime": "Kingdom",
+      "imageUrl": "characters/kanki.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 90,
+        "power": 84,
+        "utility": 94,
+        "speed": 82,
+        "iq": 96,
+        "defense": 78
+      }
+    },
+    {
+      "id": "ousen",
+      "name": "Ousen",
+      "anime": "Kingdom",
+      "imageUrl": "characters/ousen.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 94,
+        "power": 80,
+        "utility": 92,
+        "speed": 76,
+        "iq": 98,
+        "defense": 84
+      }
+    },
+    {
+      "id": "yo-tan-wa",
+      "name": "Yo Tan Wa",
+      "anime": "Kingdom",
+      "imageUrl": "characters/yo-tan-wa.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 95,
+        "power": 92,
+        "utility": 82,
+        "speed": 92,
+        "iq": 88,
+        "defense": 86
+      }
+    },
+    {
+      "id": "karyo-ten",
+      "name": "Karyo Ten",
+      "anime": "Kingdom",
+      "imageUrl": "characters/karyo-ten.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 28,
+        "utility": 88,
+        "speed": 54,
+        "iq": 91,
+        "defense": 48
+      }
+    },
+    {
+      "id": "duke-hyou",
+      "name": "Duke Hyou",
+      "anime": "Kingdom",
+      "imageUrl": "characters/duke-hyou.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 94,
+        "power": 94,
+        "utility": 72,
+        "speed": 84,
+        "iq": 78,
+        "defense": 90
+      }
+    },
+    {
+      "id": "arataka-reigen",
+      "name": "Arataka Reigen",
+      "anime": "Mob Psycho 100",
+      "imageUrl": "characters/arataka-reigen.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 32,
+        "utility": 94,
+        "speed": 68,
+        "iq": 90,
+        "defense": 60
+      },
+      "rarity": {
+        "type": "Ultra",
+        "position": "Support"
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "mob",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "dimple",
+      "name": "Dimple",
+      "anime": "Mob Psycho 100",
+      "imageUrl": "characters/dimple.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 74,
+        "power": 80,
+        "utility": 90,
+        "speed": 82,
+        "iq": 86,
+        "defense": 86
+      }
+    },
+    {
+      "id": "teruki-hanazawa",
+      "name": "Teruki Hanazawa",
+      "anime": "Mob Psycho 100",
+      "imageUrl": "characters/teruki-hanazawa.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 86,
+        "utility": 84,
+        "speed": 84,
+        "iq": 80,
+        "defense": 82
+      }
+    },
+    {
+      "id": "ritsu-kageyama",
+      "name": "Ritsu Kageyama",
+      "anime": "Mob Psycho 100",
+      "imageUrl": "characters/ritsu-kageyama.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 74,
+        "power": 80,
+        "utility": 82,
+        "speed": 76,
+        "iq": 86,
+        "defense": 76
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "mob",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "toichiro-suzuki",
+      "name": "Toichiro Suzuki",
+      "anime": "Mob Psycho 100",
+      "imageUrl": "characters/toichiro-suzuki.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 96,
+        "utility": 88,
+        "speed": 88,
+        "iq": 84,
+        "defense": 92
+      }
+    },
+    {
+      "id": "sho-suzuki",
+      "name": "Sho Suzuki",
+      "anime": "Mob Psycho 100",
+      "imageUrl": "characters/sho-suzuki.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 86,
+        "utility": 84,
+        "speed": 88,
+        "iq": 82,
+        "defense": 78
+      }
+    },
+    {
+      "id": "musashi-goda",
+      "name": "Musashi Goda",
+      "anime": "Mob Psycho 100",
+      "imageUrl": "characters/musashi-goda.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 82,
+        "utility": 65,
+        "speed": 64,
+        "iq": 68,
+        "defense": 90
+      }
+    },
+    {
+      "id": "tome-kurata",
+      "name": "Tome Kurata",
+      "anime": "Mob Psycho 100",
+      "imageUrl": "characters/tome-kurata.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 25,
+        "utility": 68,
+        "speed": 50,
+        "iq": 70,
+        "defense": 45
+      }
+    },
+    {
+      "id": "tenga-onigawara",
+      "name": "Tenga Onigawara",
+      "anime": "Mob Psycho 100",
+      "imageUrl": "characters/tenga-onigawara.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 64,
+        "power": 70,
+        "utility": 48,
+        "speed": 66,
+        "iq": 52,
+        "defense": 74
+      }
+    },
+    {
+      "id": "kenzo-tenma",
+      "name": "Kenzo Tenma",
+      "anime": "Monster",
+      "imageUrl": "characters/kenzo-tenma.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 58,
+        "utility": 94,
+        "speed": 72,
+        "iq": 92,
+        "defense": 68
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "johan-liebert",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "wolfgang-grimmer",
+      "name": "Wolfgang Grimmer",
+      "anime": "Monster",
+      "imageUrl": "characters/wolfgang-grimmer.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 74,
+        "power": 82,
+        "utility": 86,
+        "speed": 78,
+        "iq": 84,
+        "defense": 84
+      }
+    },
+    {
+      "id": "heinrich-lunge",
+      "name": "Heinrich Lunge",
+      "anime": "Monster",
+      "imageUrl": "characters/heinrich-lunge.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 62,
+        "utility": 88,
+        "speed": 64,
+        "iq": 94,
+        "defense": 66
+      }
+    },
+    {
+      "id": "nina-fortner",
+      "name": "Nina Fortner",
+      "anime": "Monster",
+      "imageUrl": "characters/nina-fortner.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 60,
+        "utility": 82,
+        "speed": 74,
+        "iq": 86,
+        "defense": 64
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "kenzo-tenma",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "franz-bonaparta",
+      "name": "Franz Bonaparta",
+      "anime": "Monster",
+      "imageUrl": "characters/franz-bonaparta.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 25,
+        "utility": 90,
+        "speed": 30,
+        "iq": 95,
+        "defense": 35
+      }
+    },
+    {
+      "id": "roberto",
+      "name": "Roberto",
+      "anime": "Monster",
+      "imageUrl": "characters/roberto.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 55,
+        "power": 82,
+        "utility": 74,
+        "speed": 78,
+        "iq": 78,
+        "defense": 80
+      }
+    },
+    {
+      "id": "eva-heinemann",
+      "name": "Eva Heinemann",
+      "anime": "Monster",
+      "imageUrl": "characters/eva-heinemann.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 58,
+        "power": 30,
+        "utility": 68,
+        "speed": 45,
+        "iq": 74,
+        "defense": 55
+      }
+    },
+    {
+      "id": "dieter",
+      "name": "Dieter",
+      "anime": "Monster",
+      "imageUrl": "characters/dieter.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 58,
+        "power": 35,
+        "utility": 72,
+        "speed": 70,
+        "iq": 74,
+        "defense": 60
+      }
+    },
+    {
+      "id": "richard-braun",
+      "name": "Richard Braun",
+      "anime": "Monster",
+      "imageUrl": "characters/richard-braun.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 68,
+        "power": 60,
+        "utility": 80,
+        "speed": 62,
+        "iq": 84,
+        "defense": 64
+      }
+    },
+    {
+      "id": "roxy-migurdia",
+      "name": "Roxy Migurdia",
+      "anime": "Mushoku Tensei",
+      "imageUrl": "characters/roxy-migurdia.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 86,
+        "utility": 92,
+        "speed": 74,
+        "iq": 92,
+        "defense": 72
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "rudeus-greyrat",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "eris-greyrat",
+      "name": "Eris Greyrat",
+      "anime": "Mushoku Tensei",
+      "imageUrl": "characters/eris-greyrat.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 92,
+        "utility": 60,
+        "speed": 94,
+        "iq": 68,
+        "defense": 84
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "rudeus-greyrat",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "sylphiette",
+      "name": "Sylphiette",
+      "anime": "Mushoku Tensei",
+      "imageUrl": "characters/sylphiette.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 74,
+        "power": 82,
+        "utility": 92,
+        "speed": 76,
+        "iq": 86,
+        "defense": 74
+      }
+    },
+    {
+      "id": "orsted",
+      "name": "Orsted",
+      "anime": "Mushoku Tensei",
+      "imageUrl": "characters/orsted.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 99,
+        "utility": 94,
+        "speed": 97,
+        "iq": 95,
+        "defense": 99
+      },
+      "rarity": {
+        "type": "Ultra",
+        "position": "Vanguard"
+      }
+    },
+    {
+      "id": "ruijerd-superdia",
+      "name": "Ruijerd Superdia",
+      "anime": "Mushoku Tensei",
+      "imageUrl": "characters/ruijerd-superdia.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 93,
+        "utility": 74,
+        "speed": 92,
+        "iq": 82,
+        "defense": 90
+      }
+    },
+    {
+      "id": "ghislaine-dedoldia",
+      "name": "Ghislaine Dedoldia",
+      "anime": "Mushoku Tensei",
+      "imageUrl": "characters/ghislaine-dedoldia.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 70,
+        "power": 92,
+        "utility": 64,
+        "speed": 95,
+        "iq": 68,
+        "defense": 84
+      }
+    },
+    {
+      "id": "paul-greyrat",
+      "name": "Paul Greyrat",
+      "anime": "Mushoku Tensei",
+      "imageUrl": "characters/paul-greyrat.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 86,
+        "utility": 72,
+        "speed": 86,
+        "iq": 76,
+        "defense": 80
+      }
+    },
+    {
+      "id": "elinalise-dragonroad",
+      "name": "Elinalise Dragonroad",
+      "anime": "Mushoku Tensei",
+      "imageUrl": "characters/elinalise-dragonroad.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 74,
+        "power": 82,
+        "utility": 84,
+        "speed": 82,
+        "iq": 78,
+        "defense": 86
+      }
+    },
+    {
+      "id": "nanahoshi-shizuka",
+      "name": "Nanahoshi Shizuka",
+      "anime": "Mushoku Tensei",
+      "imageUrl": "characters/nanahoshi-shizuka.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 55,
+        "power": 25,
+        "utility": 90,
+        "speed": 45,
+        "iq": 93,
+        "defense": 45
+      }
+    },
+    {
+      "id": "misato-katsuragi",
+      "name": "Misato Katsuragi",
+      "anime": "Neon Genesis Evangelion",
+      "imageUrl": "characters/misato-katsuragi.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 94,
+        "power": 62,
+        "utility": 86,
+        "speed": 74,
+        "iq": 88,
+        "defense": 68
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "ryoji-kaji",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "kaworu-nagisa",
+      "name": "Kaworu Nagisa",
+      "anime": "Neon Genesis Evangelion",
+      "imageUrl": "characters/kaworu-nagisa.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 95,
+        "utility": 94,
+        "speed": 88,
+        "iq": 90,
+        "defense": 90
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "shinji-ikari",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "gendo-ikari",
+      "name": "Gendo Ikari",
+      "anime": "Neon Genesis Evangelion",
+      "imageUrl": "characters/gendo-ikari.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 92,
+        "power": 40,
+        "utility": 90,
+        "speed": 38,
+        "iq": 96,
+        "defense": 55
+      }
+    },
+    {
+      "id": "ritsuko-akagi",
+      "name": "Ritsuko Akagi",
+      "anime": "Neon Genesis Evangelion",
+      "imageUrl": "characters/ritsuko-akagi.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 35,
+        "utility": 94,
+        "speed": 45,
+        "iq": 95,
+        "defense": 48
+      }
+    },
+    {
+      "id": "ryoji-kaji",
+      "name": "Ryoji Kaji",
+      "anime": "Neon Genesis Evangelion",
+      "imageUrl": "characters/ryoji-kaji.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 66,
+        "utility": 90,
+        "speed": 82,
+        "iq": 88,
+        "defense": 68
+      }
+    },
+    {
+      "id": "toji-suzuhara",
+      "name": "Toji Suzuhara",
+      "anime": "Neon Genesis Evangelion",
+      "imageUrl": "characters/toji-suzuhara.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 70,
+        "power": 76,
+        "utility": 52,
+        "speed": 68,
+        "iq": 55,
+        "defense": 78
+      }
+    },
+    {
+      "id": "kozo-fuyutsuki",
+      "name": "Kozo Fuyutsuki",
+      "anime": "Neon Genesis Evangelion",
+      "imageUrl": "characters/kozo-fuyutsuki.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 25,
+        "utility": 84,
+        "speed": 32,
+        "iq": 90,
+        "defense": 52
+      }
+    },
+    {
+      "id": "jibril",
+      "name": "Jibril",
+      "anime": "No Game No Life",
+      "imageUrl": "characters/jibril.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 96,
+        "utility": 92,
+        "speed": 94,
+        "iq": 95,
+        "defense": 90
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "sora",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "tet",
+      "name": "Tet",
+      "anime": "No Game No Life",
+      "imageUrl": "characters/tet.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 92,
+        "power": 88,
+        "utility": 99,
+        "speed": 92,
+        "iq": 99,
+        "defense": 95
+      }
+    },
+    {
+      "id": "stephanie-dola",
+      "name": "Stephanie Dola",
+      "anime": "No Game No Life",
+      "imageUrl": "characters/stephanie-dola.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 30,
+        "utility": 80,
+        "speed": 52,
+        "iq": 82,
+        "defense": 52
+      }
+    },
+    {
+      "id": "izuna-hatsuse",
+      "name": "Izuna Hatsuse",
+      "anime": "No Game No Life",
+      "imageUrl": "characters/izuna-hatsuse.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 68,
+        "power": 84,
+        "utility": 76,
+        "speed": 94,
+        "iq": 80,
+        "defense": 78
+      }
+    },
+    {
+      "id": "chlammy-zell",
+      "name": "Chlammy Zell",
+      "anime": "No Game No Life",
+      "imageUrl": "characters/chlammy-zell.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 45,
+        "utility": 86,
+        "speed": 58,
+        "iq": 90,
+        "defense": 55
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "fiel-nilvalen",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "fiel-nilvalen",
+      "name": "Fiel Nilvalen",
+      "anime": "No Game No Life",
+      "imageUrl": "characters/fiel-nilvalen.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 78,
+        "utility": 92,
+        "speed": 66,
+        "iq": 90,
+        "defense": 68
+      }
+    },
+    {
+      "id": "schwi-dola",
+      "name": "Schwi Dola",
+      "anime": "No Game No Life",
+      "imageUrl": "characters/schwi-dola.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 64,
+        "power": 88,
+        "utility": 94,
+        "speed": 86,
+        "iq": 96,
+        "defense": 84
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "riku-dola",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "riku-dola",
+      "name": "Riku Dola",
+      "anime": "No Game No Life",
+      "imageUrl": "characters/riku-dola.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 94,
+        "power": 62,
+        "utility": 88,
+        "speed": 70,
+        "iq": 95,
+        "defense": 68
+      }
+    },
+    {
+      "id": "shalltear-bloodfallen",
+      "name": "Shalltear Bloodfallen",
+      "anime": "Overlord",
+      "imageUrl": "characters/shalltear-bloodfallen.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 74,
+        "power": 97,
+        "utility": 88,
+        "speed": 94,
+        "iq": 76,
+        "defense": 92
+      }
+    },
+    {
+      "id": "demiurge",
+      "name": "Demiurge",
+      "anime": "Overlord",
+      "imageUrl": "characters/demiurge.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 94,
+        "power": 88,
+        "utility": 94,
+        "speed": 82,
+        "iq": 98,
+        "defense": 84
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "ainz-ooal-gown",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "sebas-tian",
+      "name": "Sebas Tian",
+      "anime": "Overlord",
+      "imageUrl": "characters/sebas-tian.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 94,
+        "utility": 78,
+        "speed": 90,
+        "iq": 86,
+        "defense": 94
+      }
+    },
+    {
+      "id": "cocytus",
+      "name": "Cocytus",
+      "anime": "Overlord",
+      "imageUrl": "characters/cocytus.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 94,
+        "utility": 68,
+        "speed": 80,
+        "iq": 82,
+        "defense": 95
+      }
+    },
+    {
+      "id": "aura-bella-fiora",
+      "name": "Aura Bella Fiora",
+      "anime": "Overlord",
+      "imageUrl": "characters/aura-bella-fiora.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 80,
+        "power": 86,
+        "utility": 92,
+        "speed": 92,
+        "iq": 84,
+        "defense": 78
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "mare-bello-fiore",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "mare-bello-fiore",
+      "name": "Mare Bello Fiore",
+      "anime": "Overlord",
+      "imageUrl": "characters/mare-bello-fiore.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 65,
+        "power": 92,
+        "utility": 96,
+        "speed": 78,
+        "iq": 82,
+        "defense": 88
+      }
+    },
+    {
+      "id": "pandora-s-actor",
+      "name": "Pandora's Actor",
+      "anime": "Overlord",
+      "imageUrl": "characters/pandora-s-actor.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 86,
+        "utility": 96,
+        "speed": 80,
+        "iq": 93,
+        "defense": 82
+      }
+    },
+    {
+      "id": "narberal-gamma",
+      "name": "Narberal Gamma",
+      "anime": "Overlord",
+      "imageUrl": "characters/narberal-gamma.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 62,
+        "power": 88,
+        "utility": 82,
+        "speed": 84,
+        "iq": 78,
+        "defense": 78
+      }
+    },
+    {
+      "id": "emilia",
+      "name": "Emilia",
+      "anime": "Re:Zero",
+      "imageUrl": "characters/emilia.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 90,
+        "utility": 90,
+        "speed": 78,
+        "iq": 76,
+        "defense": 82
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "subaru-natsuki",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "beatrice",
+      "name": "Beatrice",
+      "anime": "Re:Zero",
+      "imageUrl": "characters/beatrice.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 64,
+        "power": 90,
+        "utility": 96,
+        "speed": 72,
+        "iq": 92,
+        "defense": 84
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "subaru-natsuki",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "roswaal-mathers",
+      "name": "Roswaal Mathers",
+      "anime": "Re:Zero",
+      "imageUrl": "characters/roswaal-mathers.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 94,
+        "utility": 94,
+        "speed": 88,
+        "iq": 95,
+        "defense": 84
+      }
+    },
+    {
+      "id": "wilhelm-van-astrea",
+      "name": "Wilhelm van Astrea",
+      "anime": "Re:Zero",
+      "imageUrl": "characters/wilhelm-van-astrea.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 91,
+        "utility": 68,
+        "speed": 93,
+        "iq": 84,
+        "defense": 84
+      }
+    },
+    {
+      "id": "julius-euclius",
+      "name": "Julius Euclius",
+      "anime": "Re:Zero",
+      "imageUrl": "characters/julius-euclius.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 89,
+        "utility": 86,
+        "speed": 88,
+        "iq": 88,
+        "defense": 84
+      }
+    },
+    {
+      "id": "felix-argyle",
+      "name": "Felix Argyle",
+      "anime": "Re:Zero",
+      "imageUrl": "characters/felix-argyle.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 68,
+        "power": 45,
+        "utility": 98,
+        "speed": 72,
+        "iq": 84,
+        "defense": 68
+      }
+    },
+    {
+      "id": "ami-mizuno",
+      "name": "Ami Mizuno",
+      "anime": "Sailor Moon",
+      "imageUrl": "characters/ami-mizuno.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 72,
+        "utility": 94,
+        "speed": 76,
+        "iq": 97,
+        "defense": 74
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "sailor-moon",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "rei-hino",
+      "name": "Rei Hino",
+      "anime": "Sailor Moon",
+      "imageUrl": "characters/rei-hino.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 86,
+        "utility": 84,
+        "speed": 84,
+        "iq": 84,
+        "defense": 76
+      }
+    },
+    {
+      "id": "makoto-kino",
+      "name": "Makoto Kino",
+      "anime": "Sailor Moon",
+      "imageUrl": "characters/makoto-kino.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 89,
+        "utility": 78,
+        "speed": 82,
+        "iq": 76,
+        "defense": 86
+      }
+    },
+    {
+      "id": "minako-aino",
+      "name": "Minako Aino",
+      "anime": "Sailor Moon",
+      "imageUrl": "characters/minako-aino.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 90,
+        "power": 86,
+        "utility": 82,
+        "speed": 86,
+        "iq": 78,
+        "defense": 78
+      }
+    },
+    {
+      "id": "mamoru-chiba",
+      "name": "Mamoru Chiba",
+      "anime": "Sailor Moon",
+      "imageUrl": "characters/mamoru-chiba.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 78,
+        "utility": 82,
+        "speed": 82,
+        "iq": 84,
+        "defense": 80
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "sailor-moon",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "chibiusa",
+      "name": "Chibiusa",
+      "anime": "Sailor Moon",
+      "imageUrl": "characters/chibiusa.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 74,
+        "utility": 86,
+        "speed": 78,
+        "iq": 76,
+        "defense": 72
+      }
+    },
+    {
+      "id": "haruka-tenou",
+      "name": "Haruka Tenou",
+      "anime": "Sailor Moon",
+      "imageUrl": "characters/haruka-tenou.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 92,
+        "utility": 80,
+        "speed": 93,
+        "iq": 84,
+        "defense": 88
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "michiru-kaiou",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "michiru-kaiou",
+      "name": "Michiru Kaiou",
+      "anime": "Sailor Moon",
+      "imageUrl": "characters/michiru-kaiou.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 88,
+        "utility": 92,
+        "speed": 84,
+        "iq": 90,
+        "defense": 84
+      }
+    },
+    {
+      "id": "hotaru-tomoe",
+      "name": "Hotaru Tomoe",
+      "anime": "Sailor Moon",
+      "imageUrl": "characters/hotaru-tomoe.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 68,
+        "power": 97,
+        "utility": 94,
+        "speed": 80,
+        "iq": 82,
+        "defense": 86
+      }
+    },
+    {
+      "id": "thomas-andre",
+      "name": "Thomas Andre",
+      "anime": "Solo Leveling",
+      "imageUrl": "characters/thomas-andre.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 95,
+        "utility": 72,
+        "speed": 84,
+        "iq": 78,
+        "defense": 96
+      }
+    },
+    {
+      "id": "liu-zhigang",
+      "name": "Liu Zhigang",
+      "anime": "Solo Leveling",
+      "imageUrl": "characters/liu-zhigang.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 94,
+        "utility": 76,
+        "speed": 92,
+        "iq": 82,
+        "defense": 90
+      }
+    },
+    {
+      "id": "antares",
+      "name": "Antares",
+      "anime": "Solo Leveling",
+      "imageUrl": "characters/antares.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 92,
+        "power": 99,
+        "utility": 90,
+        "speed": 94,
+        "iq": 92,
+        "defense": 96
+      }
+    },
+    {
+      "id": "yoo-jin-ho",
+      "name": "Yoo Jin-Ho",
+      "anime": "Solo Leveling",
+      "imageUrl": "characters/yoo-jin-ho.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 55,
+        "utility": 84,
+        "speed": 60,
+        "iq": 78,
+        "defense": 76
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "sung-jinwoo",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "baek-yoon-ho",
+      "name": "Baek Yoon-Ho",
+      "anime": "Solo Leveling",
+      "imageUrl": "characters/baek-yoon-ho.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 88,
+        "utility": 82,
+        "speed": 86,
+        "iq": 80,
+        "defense": 86
+      }
+    },
+    {
+      "id": "franken-stein",
+      "name": "Franken Stein",
+      "anime": "Soul Eater",
+      "imageUrl": "characters/franken-stein.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 93,
+        "utility": 92,
+        "speed": 88,
+        "iq": 97,
+        "defense": 86
+      }
+    },
+    {
+      "id": "crona",
+      "name": "Crona",
+      "anime": "Soul Eater",
+      "imageUrl": "characters/crona.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 48,
+        "power": 90,
+        "utility": 86,
+        "speed": 84,
+        "iq": 72,
+        "defense": 90
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "maka-albarn",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "bond-forger",
+      "name": "Bond Forger",
+      "anime": "Spy x Family",
+      "imageUrl": "characters/bond-forger.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 48,
+        "power": 58,
+        "utility": 92,
+        "speed": 78,
+        "iq": 78,
+        "defense": 74
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "anya-forger",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "yuri-briar",
+      "name": "Yuri Briar",
+      "anime": "Spy x Family",
+      "imageUrl": "characters/yuri-briar.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 82,
+        "utility": 78,
+        "speed": 78,
+        "iq": 84,
+        "defense": 86
+      }
+    },
+    {
+      "id": "sylvia-sherwood",
+      "name": "Sylvia Sherwood",
+      "anime": "Spy x Family",
+      "imageUrl": "characters/sylvia-sherwood.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 94,
+        "power": 74,
+        "utility": 90,
+        "speed": 80,
+        "iq": 93,
+        "defense": 76
+      }
+    },
+    {
+      "id": "franky-franklin",
+      "name": "Franky Franklin",
+      "anime": "Spy x Family",
+      "imageUrl": "characters/franky-franklin.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 55,
+        "power": 42,
+        "utility": 94,
+        "speed": 64,
+        "iq": 88,
+        "defense": 54
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "loid-forger",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "damian-desmond",
+      "name": "Damian Desmond",
+      "anime": "Spy x Family",
+      "imageUrl": "characters/damian-desmond.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 54,
+        "utility": 68,
+        "speed": 64,
+        "iq": 78,
+        "defense": 58
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "anya-forger",
+          "tier": "Linked"
+        }
+      ]
+    },
+    {
+      "id": "becky-blackbell",
+      "name": "Becky Blackbell",
+      "anime": "Spy x Family",
+      "imageUrl": "characters/becky-blackbell.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 74,
+        "power": 46,
+        "utility": 78,
+        "speed": 58,
+        "iq": 72,
+        "defense": 50
+      }
+    },
+    {
+      "id": "henry-henderson",
+      "name": "Henry Henderson",
+      "anime": "Spy x Family",
+      "imageUrl": "characters/henry-henderson.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 62,
+        "utility": 82,
+        "speed": 62,
+        "iq": 86,
+        "defense": 70
+      }
+    },
+    {
+      "id": "asuna-yuuki",
+      "name": "Asuna Yuuki",
+      "anime": "Sword Art Online",
+      "imageUrl": "characters/asuna-yuuki.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 90,
+        "utility": 84,
+        "speed": 95,
+        "iq": 86,
+        "defense": 82
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "kirito",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "sinon",
+      "name": "Sinon",
+      "anime": "Sword Art Online",
+      "imageUrl": "characters/sinon.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 88,
+        "utility": 88,
+        "speed": 90,
+        "iq": 90,
+        "defense": 72
+      }
+    },
+    {
+      "id": "eugeo",
+      "name": "Eugeo",
+      "anime": "Sword Art Online",
+      "imageUrl": "characters/eugeo.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 80,
+        "power": 89,
+        "utility": 84,
+        "speed": 86,
+        "iq": 82,
+        "defense": 86
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "kirito",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "alice-zuberg",
+      "name": "Alice Zuberg",
+      "anime": "Sword Art Online",
+      "imageUrl": "characters/alice-zuberg.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 93,
+        "utility": 86,
+        "speed": 88,
+        "iq": 84,
+        "defense": 90
+      }
+    },
+    {
+      "id": "leafa",
+      "name": "Leafa",
+      "anime": "Sword Art Online",
+      "imageUrl": "characters/leafa.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 86,
+        "utility": 82,
+        "speed": 92,
+        "iq": 78,
+        "defense": 78
+      }
+    },
+    {
+      "id": "yuuki-konno",
+      "name": "Yuuki Konno",
+      "anime": "Sword Art Online",
+      "imageUrl": "characters/yuuki-konno.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 92,
+        "utility": 76,
+        "speed": 97,
+        "iq": 82,
+        "defense": 80
+      }
+    },
+    {
+      "id": "yui-sao",
+      "name": "Yui",
+      "anime": "Sword Art Online",
+      "imageUrl": "characters/yui-sao.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 55,
+        "power": 25,
+        "utility": 96,
+        "speed": 72,
+        "iq": 96,
+        "defense": 70
+      }
+    },
+    {
+      "id": "klein",
+      "name": "Klein",
+      "anime": "Sword Art Online",
+      "imageUrl": "characters/klein.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 82,
+        "utility": 72,
+        "speed": 80,
+        "iq": 74,
+        "defense": 82
+      }
+    },
+    {
+      "id": "akihiko-kayaba",
+      "name": "Akihiko Kayaba",
+      "anime": "Sword Art Online",
+      "imageUrl": "characters/akihiko-kayaba.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 90,
+        "power": 90,
+        "utility": 92,
+        "speed": 84,
+        "iq": 96,
+        "defense": 92
+      }
+    },
+    {
+      "id": "milim-nava",
+      "name": "Milim Nava",
+      "anime": "That Time I Got Reincarnated as a Slime",
+      "imageUrl": "characters/milim-nava.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 99,
+        "utility": 90,
+        "speed": 97,
+        "iq": 74,
+        "defense": 96
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "rimuru-tempest",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "veldora-tempest",
+      "name": "Veldora Tempest",
+      "anime": "That Time I Got Reincarnated as a Slime",
+      "imageUrl": "characters/veldora-tempest.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 98,
+        "utility": 92,
+        "speed": 90,
+        "iq": 76,
+        "defense": 96
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "rimuru-tempest",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "benimaru",
+      "name": "Benimaru",
+      "anime": "That Time I Got Reincarnated as a Slime",
+      "imageUrl": "characters/benimaru.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 94,
+        "power": 93,
+        "utility": 86,
+        "speed": 90,
+        "iq": 90,
+        "defense": 88
+      }
+    },
+    {
+      "id": "shion-slime",
+      "name": "Shion",
+      "anime": "That Time I Got Reincarnated as a Slime",
+      "imageUrl": "characters/shion-slime.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 68,
+        "power": 92,
+        "utility": 74,
+        "speed": 84,
+        "iq": 58,
+        "defense": 90
+      }
+    },
+    {
+      "id": "shuna",
+      "name": "Shuna",
+      "anime": "That Time I Got Reincarnated as a Slime",
+      "imageUrl": "characters/shuna.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 76,
+        "utility": 95,
+        "speed": 74,
+        "iq": 88,
+        "defense": 78
+      }
+    },
+    {
+      "id": "souei",
+      "name": "Souei",
+      "anime": "That Time I Got Reincarnated as a Slime",
+      "imageUrl": "characters/souei.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 88,
+        "utility": 92,
+        "speed": 95,
+        "iq": 90,
+        "defense": 82
+      }
+    },
+    {
+      "id": "ranga",
+      "name": "Ranga",
+      "anime": "That Time I Got Reincarnated as a Slime",
+      "imageUrl": "characters/ranga.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 74,
+        "power": 88,
+        "utility": 82,
+        "speed": 94,
+        "iq": 76,
+        "defense": 86
+      }
+    },
+    {
+      "id": "hakurou",
+      "name": "Hakurou",
+      "anime": "That Time I Got Reincarnated as a Slime",
+      "imageUrl": "characters/hakurou.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 88,
+        "utility": 80,
+        "speed": 93,
+        "iq": 90,
+        "defense": 82
+      }
+    },
+    {
+      "id": "shun-kaidou",
+      "name": "Shun Kaidou",
+      "anime": "The Disastrous Life of Saiki K.",
+      "imageUrl": "characters/shun-kaidou.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 64,
+        "power": 35,
+        "utility": 62,
+        "speed": 60,
+        "iq": 66,
+        "defense": 45
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "kusuo-saiki",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "kokomi-teruhashi",
+      "name": "Kokomi Teruhashi",
+      "anime": "The Disastrous Life of Saiki K.",
+      "imageUrl": "characters/kokomi-teruhashi.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 95,
+        "power": 40,
+        "utility": 94,
+        "speed": 58,
+        "iq": 88,
+        "defense": 68
+      }
+    },
+    {
+      "id": "aren-kuboyasu",
+      "name": "Aren Kuboyasu",
+      "anime": "The Disastrous Life of Saiki K.",
+      "imageUrl": "characters/aren-kuboyasu.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 80,
+        "power": 78,
+        "utility": 64,
+        "speed": 78,
+        "iq": 70,
+        "defense": 80
+      }
+    },
+    {
+      "id": "mikoto-aiura",
+      "name": "Mikoto Aiura",
+      "anime": "The Disastrous Life of Saiki K.",
+      "imageUrl": "characters/mikoto-aiura.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 68,
+        "power": 45,
+        "utility": 92,
+        "speed": 66,
+        "iq": 80,
+        "defense": 62
+      }
+    },
+    {
+      "id": "reita-toritsuka",
+      "name": "Reita Toritsuka",
+      "anime": "The Disastrous Life of Saiki K.",
+      "imageUrl": "characters/reita-toritsuka.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 42,
+        "power": 52,
+        "utility": 84,
+        "speed": 68,
+        "iq": 60,
+        "defense": 54
+      }
+    },
+    {
+      "id": "kineshi-hairo",
+      "name": "Kineshi Hairo",
+      "anime": "The Disastrous Life of Saiki K.",
+      "imageUrl": "characters/kineshi-hairo.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 92,
+        "power": 76,
+        "utility": 70,
+        "speed": 82,
+        "iq": 68,
+        "defense": 82
+      }
+    },
+    {
+      "id": "kusuke-saiki",
+      "name": "Kusuke Saiki",
+      "anime": "The Disastrous Life of Saiki K.",
+      "imageUrl": "characters/kusuke-saiki.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 65,
+        "utility": 96,
+        "speed": 64,
+        "iq": 99,
+        "defense": 72
+      }
+    },
+    {
+      "id": "metori-saiko",
+      "name": "Metori Saiko",
+      "anime": "The Disastrous Life of Saiki K.",
+      "imageUrl": "characters/metori-saiko.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 25,
+        "utility": 88,
+        "speed": 45,
+        "iq": 72,
+        "defense": 48
+      }
+    },
+    {
+      "id": "touka-kirishima",
+      "name": "Touka Kirishima",
+      "anime": "Tokyo Ghoul",
+      "imageUrl": "characters/touka-kirishima.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 86,
+        "utility": 76,
+        "speed": 90,
+        "iq": 80,
+        "defense": 80
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "ken-kaneki",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "kishou-arima",
+      "name": "Kishou Arima",
+      "anime": "Tokyo Ghoul",
+      "imageUrl": "characters/kishou-arima.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 92,
+        "power": 98,
+        "utility": 88,
+        "speed": 97,
+        "iq": 95,
+        "defense": 92
+      },
+      "rarity": {
+        "type": "Ultra",
+        "position": "Ace"
+      }
+    },
+    {
+      "id": "juuzou-suzuya",
+      "name": "Juuzou Suzuya",
+      "anime": "Tokyo Ghoul",
+      "imageUrl": "characters/juuzou-suzuya.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 74,
+        "power": 90,
+        "utility": 82,
+        "speed": 95,
+        "iq": 82,
+        "defense": 86
+      }
+    },
+    {
+      "id": "hideyoshi-nagachika",
+      "name": "Hideyoshi Nagachika",
+      "anime": "Tokyo Ghoul",
+      "imageUrl": "characters/hideyoshi-nagachika.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 40,
+        "utility": 88,
+        "speed": 66,
+        "iq": 90,
+        "defense": 62
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "ken-kaneki",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "kotaro-amon",
+      "name": "Kotaro Amon",
+      "anime": "Tokyo Ghoul",
+      "imageUrl": "characters/kotaro-amon.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 88,
+        "utility": 74,
+        "speed": 80,
+        "iq": 80,
+        "defense": 90
+      }
+    },
+    {
+      "id": "shu-tsukiyama",
+      "name": "Shu Tsukiyama",
+      "anime": "Tokyo Ghoul",
+      "imageUrl": "characters/shu-tsukiyama.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 82,
+        "utility": 82,
+        "speed": 82,
+        "iq": 84,
+        "defense": 78
+      }
+    },
+    {
+      "id": "rize-kamishiro",
+      "name": "Rize Kamishiro",
+      "anime": "Tokyo Ghoul",
+      "imageUrl": "characters/rize-kamishiro.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 55,
+        "power": 90,
+        "utility": 82,
+        "speed": 88,
+        "iq": 78,
+        "defense": 80
+      }
+    },
+    {
+      "id": "uta",
+      "name": "Uta",
+      "anime": "Tokyo Ghoul",
+      "imageUrl": "characters/uta.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 68,
+        "power": 84,
+        "utility": 88,
+        "speed": 84,
+        "iq": 86,
+        "defense": 84
+      }
+    },
+    {
+      "id": "ayato-kirishima",
+      "name": "Ayato Kirishima",
+      "anime": "Tokyo Ghoul",
+      "imageUrl": "characters/ayato-kirishima.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 70,
+        "power": 87,
+        "utility": 78,
+        "speed": 90,
+        "iq": 76,
+        "defense": 80
+      }
+    },
+    {
+      "id": "chifuyu-matsuno",
+      "name": "Chifuyu Matsuno",
+      "anime": "Tokyo Revengers",
+      "imageUrl": "characters/chifuyu-matsuno.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 80,
+        "power": 66,
+        "utility": 68,
+        "speed": 68,
+        "iq": 80,
+        "defense": 76
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "takemichi-hanagaki",
+          "tier": "Dynamic"
+        },
+        {
+          "partnerId": "keisuke-baji",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "keisuke-baji",
+      "name": "Keisuke Baji",
+      "anime": "Tokyo Revengers",
+      "imageUrl": "characters/keisuke-baji.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 77,
+        "utility": 50,
+        "speed": 74,
+        "iq": 72,
+        "defense": 80
+      }
+    },
+    {
+      "id": "takashi-mitsuya",
+      "name": "Takashi Mitsuya",
+      "anime": "Tokyo Revengers",
+      "imageUrl": "characters/takashi-mitsuya.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 89,
+        "power": 72,
+        "utility": 72,
+        "speed": 70,
+        "iq": 82,
+        "defense": 76
+      }
+    },
+    {
+      "id": "kazutora-hanemiya",
+      "name": "Kazutora Hanemiya",
+      "anime": "Tokyo Revengers",
+      "imageUrl": "characters/kazutora-hanemiya.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 72,
+        "power": 74,
+        "utility": 48,
+        "speed": 72,
+        "iq": 66,
+        "defense": 72
+      }
+    },
+    {
+      "id": "shuji-hanma",
+      "name": "Shuji Hanma",
+      "anime": "Tokyo Revengers",
+      "imageUrl": "characters/shuji-hanma.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 77,
+        "utility": 56,
+        "speed": 75,
+        "iq": 72,
+        "defense": 84
+      }
+    },
+    {
+      "id": "seishu-inui",
+      "name": "Seishu Inui",
+      "anime": "Tokyo Revengers",
+      "imageUrl": "characters/seishu-inui.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 72,
+        "utility": 58,
+        "speed": 72,
+        "iq": 74,
+        "defense": 74
+      }
+    },
+    {
+      "id": "hinata-tachibana",
+      "name": "Hinata Tachibana",
+      "anime": "Tokyo Revengers",
+      "imageUrl": "characters/hinata-tachibana.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 74,
+        "power": 20,
+        "utility": 62,
+        "speed": 38,
+        "iq": 80,
+        "defense": 62
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "takemichi-hanagaki",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "thors",
+      "name": "Thors",
+      "anime": "Vinland Saga",
+      "imageUrl": "characters/thors.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 94,
+        "power": 96,
+        "utility": 78,
+        "speed": 90,
+        "iq": 88,
+        "defense": 95
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "thorfinn",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "thorkell",
+      "name": "Thorkell",
+      "anime": "Vinland Saga",
+      "imageUrl": "characters/thorkell.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 97,
+        "utility": 55,
+        "speed": 84,
+        "iq": 72,
+        "defense": 94
+      }
+    },
+    {
+      "id": "canute",
+      "name": "Canute",
+      "anime": "Vinland Saga",
+      "imageUrl": "characters/canute.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 95,
+        "power": 62,
+        "utility": 86,
+        "speed": 64,
+        "iq": 92,
+        "defense": 68
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "thorfinn",
+          "tier": "Iconic"
+        }
+      ]
+    },
+    {
+      "id": "leif-erikson",
+      "name": "Leif Erikson",
+      "anime": "Vinland Saga",
+      "imageUrl": "characters/leif-erikson.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 54,
+        "utility": 90,
+        "speed": 72,
+        "iq": 84,
+        "defense": 70
+      }
+    },
+    {
+      "id": "bjorn",
+      "name": "Bjorn",
+      "anime": "Vinland Saga",
+      "imageUrl": "characters/bjorn.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 80,
+        "power": 86,
+        "utility": 64,
+        "speed": 78,
+        "iq": 74,
+        "defense": 84
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "askeladd",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "floki",
+      "name": "Floki",
+      "anime": "Vinland Saga",
+      "imageUrl": "characters/floki.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 68,
+        "utility": 82,
+        "speed": 60,
+        "iq": 88,
+        "defense": 66
+      }
+    },
+    {
+      "id": "ylva",
+      "name": "Ylva",
+      "anime": "Vinland Saga",
+      "imageUrl": "characters/ylva.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 76,
+        "power": 72,
+        "utility": 76,
+        "speed": 66,
+        "iq": 74,
+        "defense": 74
+      }
+    },
+    {
+      "id": "halfdan",
+      "name": "Halfdan",
+      "anime": "Vinland Saga",
+      "imageUrl": "characters/halfdan.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 86,
+        "power": 72,
+        "utility": 78,
+        "speed": 62,
+        "iq": 86,
+        "defense": 76
+      }
+    },
+    {
+      "id": "hiei",
+      "name": "Hiei",
+      "anime": "Yu Yu Hakusho",
+      "imageUrl": "characters/hiei.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 66,
+        "power": 94,
+        "utility": 82,
+        "speed": 97,
+        "iq": 86,
+        "defense": 84
+      },
+      "rarity": {
+        "type": "Ultra",
+        "position": "Assassin"
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "yusuke-urameshi",
+          "tier": "Iconic"
+        },
+        {
+          "partnerId": "kurama",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "kurama",
+      "name": "Kurama",
+      "anime": "Yu Yu Hakusho",
+      "imageUrl": "characters/kurama.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 90,
+        "utility": 94,
+        "speed": 88,
+        "iq": 96,
+        "defense": 82
+      }
+    },
+    {
+      "id": "kazuma-kuwabara",
+      "name": "Kazuma Kuwabara",
+      "anime": "Yu Yu Hakusho",
+      "imageUrl": "characters/kazuma-kuwabara.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 78,
+        "power": 86,
+        "utility": 82,
+        "speed": 74,
+        "iq": 64,
+        "defense": 92
+      },
+      "dynamicDuos": [
+        {
+          "partnerId": "yusuke-urameshi",
+          "tier": "Dynamic"
+        }
+      ]
+    },
+    {
+      "id": "genkai",
+      "name": "Genkai",
+      "anime": "Yu Yu Hakusho",
+      "imageUrl": "characters/genkai.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 88,
+        "utility": 92,
+        "speed": 86,
+        "iq": 93,
+        "defense": 82
+      }
+    },
+    {
+      "id": "younger-toguro",
+      "name": "Younger Toguro",
+      "anime": "Yu Yu Hakusho",
+      "imageUrl": "characters/younger-toguro.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 82,
+        "power": 95,
+        "utility": 65,
+        "speed": 88,
+        "iq": 82,
+        "defense": 94
+      }
+    },
+    {
+      "id": "shinobu-sensui",
+      "name": "Shinobu Sensui",
+      "anime": "Yu Yu Hakusho",
+      "imageUrl": "characters/shinobu-sensui.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 88,
+        "power": 96,
+        "utility": 90,
+        "speed": 92,
+        "iq": 95,
+        "defense": 90
+      }
+    },
+    {
+      "id": "botan",
+      "name": "Botan",
+      "anime": "Yu Yu Hakusho",
+      "imageUrl": "characters/botan.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 66,
+        "power": 45,
+        "utility": 88,
+        "speed": 86,
+        "iq": 76,
+        "defense": 66
+      }
+    },
+    {
+      "id": "koenma",
+      "name": "Koenma",
+      "anime": "Yu Yu Hakusho",
+      "imageUrl": "characters/koenma.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 84,
+        "power": 62,
+        "utility": 88,
+        "speed": 58,
+        "iq": 86,
+        "defense": 74
+      }
+    },
+    {
+      "id": "raizen",
+      "name": "Raizen",
+      "anime": "Yu Yu Hakusho",
+      "imageUrl": "characters/raizen.webp",
+      "source": "expanded",
+      "stats": {
+        "leadership": 94,
+        "power": 98,
+        "utility": 78,
+        "speed": 92,
+        "iq": 84,
+        "defense": 95
+      }
     }
-  ]
+  ],
+  "generatedAt": "2026-12-11T04:12:30.703Z"
 }

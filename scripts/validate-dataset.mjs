@@ -89,6 +89,9 @@ for (const a of dataset.anime) {
   if (actual !== a.characterCount) {
     errors.push(`Anime ${a.title} characterCount=${a.characterCount} != actual ${actual}`);
   }
+  if (actual < 10) {
+    errors.push(`Anime ${a.title} must have at least 10 characters, found ${actual}`);
+  }
   if (a.source === "expanded") {
     if (!a.isShonen) errors.push(`Expanded anime ${a.title} must have isShonen=true`);
     if (actual !== 10) errors.push(`Expanded anime ${a.title} must have 10 characters, found ${actual}`);

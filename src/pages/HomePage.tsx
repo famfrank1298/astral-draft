@@ -25,16 +25,16 @@ export function HomePage() {
     selectedPoolCharacters,
   } = useDraftConfig();
 
-  const totalAnimeCount = datasetReady ? allAnime.length : 85;
-  const totalCharCount = datasetReady ? allCharacters.length : 635;
-  const activeAnimeCount = datasetReady ? selectedAnimeIds.length : 85;
-  const activeCharCount = datasetReady ? selectedPoolCharacters.length : 635;
+  const totalAnimeCount = datasetReady ? allAnime.length : 80;
+  const totalCharCount = datasetReady ? allCharacters.length : 921;
+  const activeAnimeCount = datasetReady ? selectedAnimeIds.length : 80;
+  const activeCharCount = datasetReady ? selectedPoolCharacters.length : 921;
 
   const steps = [
     {
       num: "01",
       title: "Curate Pool",
-      desc: "Filter across 85 anime including 25+ Shonen classics & new-gen hits, or load your saved defaults.",
+      desc: "Filter across 80 anime (each with 10+ prominent characters), or load your saved defaults.",
     },
     {
       num: "02",

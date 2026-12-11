@@ -26,7 +26,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 export function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
-  const { sfxMuted, toggleSfxMute, allCharacters } = useDraftConfig();
+  const { sfxMuted, toggleSfxMute, allCharacters, allAnime } = useDraftConfig();
   const [installPrompt, setInstallPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [isStandalone, setIsStandalone] = useState(() => {
@@ -117,7 +117,8 @@ export function Layout({ children }: { children: ReactNode }) {
     }
   }
 
-  const totalChars = allCharacters.length || 635;
+  const totalAnime = allAnime.length || 80;
+  const totalChars = allCharacters.length || 921;
   const navItems = [
     { to: "/games", label: "Play", icon: Gamepad2 },
     { to: "/select/solo", label: "Anime Pool", icon: ListFilter },
@@ -271,7 +272,7 @@ export function Layout({ children }: { children: ReactNode }) {
               Install PWA &amp; Offline Cache
             </button>
             <Link to="/select/solo" className="hover:text-amber-200">
-              85 Anime • {totalChars} Characters
+              {totalAnime} Anime • {totalChars} Characters
             </Link>
           </div>
         </div>

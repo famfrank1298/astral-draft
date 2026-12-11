@@ -47,7 +47,7 @@ export function AnimeSelectPage() {
   if (!datasetReady) {
     return (
       <div className="flex min-h-[60dvh] items-center justify-center text-sm font-bold text-amber-200">
-        Loading 85 Anime Series…
+        Loading 80 Anime Series…
       </div>
     );
   }
@@ -206,7 +206,7 @@ function AnimeSelectInner() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search 85 anime or categories (e.g. Naruto, Haikyu, Sports)..."
+              placeholder="Search 80 anime or categories (e.g. Naruto, Haikyu, Sports)..."
               aria-label="Search anime series"
               className="min-h-[44px] w-full rounded-xl border border-blue-300/20 bg-[#0A1229] pl-10 pr-9 text-sm text-white placeholder:text-slate-400 focus:border-amber-400 focus:outline-none"
             />
