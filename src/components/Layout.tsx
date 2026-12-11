@@ -135,9 +135,9 @@ export function Layout({ children }: { children: ReactNode }) {
             onClick={() => playClickSfx()}
             className="flex shrink-0 items-center gap-1 sm:gap-2.5 rounded-xl px-0.5 py-1 transition hover:opacity-90"
           >
-            <FourStarOrb size={26} className="shrink-0 sm:h-9 sm:w-9" />
+            <FourStarOrb size={22} className="shrink-0 sm:h-9 sm:w-9" />
             <div className="leading-tight">
-              <span className="font-display block text-[12px] sm:text-lg font-extrabold tracking-normal sm:tracking-wide bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-300 bg-clip-text text-transparent whitespace-nowrap">
+              <span className="font-display block text-[11px] sm:text-lg font-extrabold tracking-normal sm:tracking-wide bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-300 bg-clip-text text-transparent whitespace-nowrap">
                 Animaestro
               </span>
             </div>
@@ -159,13 +159,13 @@ export function Layout({ children }: { children: ReactNode }) {
                   key={item.to}
                   to={item.to}
                   onClick={() => playClickSfx()}
-                  className={`inline-flex min-h-[44px] items-center gap-1 rounded-xl px-1.5 sm:px-3 py-2 text-[11px] sm:text-sm font-bold whitespace-nowrap transition ${
+                  className={`inline-flex min-h-[40px] sm:min-h-[44px] items-center gap-0.5 sm:gap-1.5 rounded-xl px-1.5 sm:px-3 py-1.5 sm:py-2 text-[10.5px] sm:text-sm font-bold whitespace-nowrap transition ${
                     active
                       ? "border border-amber-400/50 bg-blue-900/60 text-amber-200 shadow-[0_0_18px_rgba(245,196,81,0.18)]"
                       : "border border-transparent text-slate-200 hover:border-blue-300/20 hover:bg-blue-950/60"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-amber-300" aria-hidden="true" />
+                  <Icon className="h-3 w-3 sm:h-4 sm:w-4 shrink-0 text-amber-300" aria-hidden="true" />
                   <span>{item.label}</span>
                 </Link>
               );
@@ -179,9 +179,9 @@ export function Layout({ children }: { children: ReactNode }) {
               }}
               aria-label="Send feedback"
               title="Send Feedback"
-              className="inline-flex h-11 w-8 sm:w-auto sm:min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-blue-300/15 bg-blue-950/50 px-1 sm:px-3 text-xs font-bold text-slate-200 transition hover:border-amber-400/40 hover:text-amber-200"
+              className="inline-flex h-10 w-7 sm:h-11 sm:w-auto sm:min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-blue-300/15 bg-blue-950/50 px-1 sm:px-3 text-xs font-bold text-slate-200 transition hover:border-amber-400/40 hover:text-amber-200"
             >
-              <MessageSquarePlus className="h-4 w-4 shrink-0 text-sky-300" aria-hidden="true" />
+              <MessageSquarePlus className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-sky-300" aria-hidden="true" />
               <span className="hidden sm:inline whitespace-nowrap">Feedback</span>
             </button>
 
@@ -190,12 +190,12 @@ export function Layout({ children }: { children: ReactNode }) {
               onClick={toggleSfxMute}
               aria-label={sfxMuted ? "Unmute sound effects" : "Mute sound effects"}
               title={sfxMuted ? "Unmute SFX" : "Mute SFX"}
-              className="inline-flex h-11 w-8 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-blue-300/15 bg-blue-950/50 text-slate-200 transition hover:border-amber-400/40 hover:text-amber-200"
+              className="inline-flex h-10 w-7 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-blue-300/15 bg-blue-950/50 text-slate-200 transition hover:border-amber-400/40 hover:text-amber-200"
             >
               {sfxMuted ? (
-                <VolumeX className="h-4 w-4 text-slate-400" />
+                <VolumeX className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-slate-400" />
               ) : (
-                <Volume2 className="h-4 w-4 text-amber-300" />
+                <Volume2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-300" />
               )}
             </button>
 
@@ -204,9 +204,9 @@ export function Layout({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={handleInstallClick}
                 aria-label="Install app or manage offline cache"
-                className="inline-flex h-11 w-8 sm:w-auto sm:min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-1 sm:px-3 text-xs font-bold text-amber-200 transition hover:bg-amber-400/20"
+                className="inline-flex h-10 w-7 sm:h-11 sm:w-auto sm:min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-1 sm:px-3 text-xs font-bold text-amber-200 transition hover:bg-amber-400/20"
               >
-                <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline whitespace-nowrap">
                   {installPrompt ? "Install App" : "Offline & App"}
                 </span>
