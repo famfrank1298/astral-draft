@@ -308,6 +308,9 @@ export function enforceRankedTimeout(room, now = Date.now()) {
 }
 
 export function resetRoomToLobby(room) {
+  if (room.status === "complete") {
+    room.gameNumber = (room.gameNumber || 1) + 1;
+  }
   room.status = "lobby";
   room.round = 0;
   room.rankedDeckIds = [];

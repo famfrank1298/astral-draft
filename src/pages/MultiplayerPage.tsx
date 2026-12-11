@@ -404,6 +404,7 @@ function MultiplayerInner() {
   const manualLeaveRef = useRef(false);
   const reconnectTimerRef = useRef<number | null>(null);
   const recordedGamesRef = useRef<Set<number>>(new Set());
+  const prevOnlineDraftKeyRef = useRef<string>("");
   const connectRoomRef = useRef<
     ((rawCode: string, isReconnectAttempt?: boolean) => Promise<void>) | null
   >(null);
@@ -474,12 +475,19 @@ function MultiplayerInner() {
   const applyIncomingRoomState = useCallback(
     (room: RemoteRoomState) => {
       setRoomState(room);
-      setSelectedOnlineSlot(null);
-
       const isHost = room.host?.uid === myUid;
       const me = isHost ? room.host : room.guest;
       const opp = isHost ? room.guest : room.host;
       const isRanked = (room.mode || "standard") === "ranked";
+      const draftKey = `${room.code}:${room.gameNumber}:${room.status}:${room.round}`;
+      if (
+        draftKey !== prevOnlineDraftKeyRef.current ||
+        room.status !== "drafting" ||
+        (me && me.submittedRound >= room.round)
+      ) {
+        prevOnlineDraftKeyRef.current = draftKey;
+        setSelectedOnlineSlot(null);
+      }
 
       if (room.status !== "complete") {
         setOnlineOutcome(null);
