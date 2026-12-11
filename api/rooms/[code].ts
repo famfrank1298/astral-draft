@@ -9,6 +9,13 @@ import {
   type VercelRequestLike,
   type VercelResponseLike,
 } from "../_roomLogic.js";
+import {
+  enforceRankedTimeout,
+  resetRoomToLobby,
+  sanitizeRoomForViewer,
+  startRankedDraft,
+  submitRankedPick,
+} from "../../shared/rankedCore.mjs";
 
 function getCodeParam(req: VercelRequestLike): string {
   const raw = req.query?.code;
@@ -59,9 +66,10 @@ export default async function handler(
       const room = rows[0].state;
       const now = Date.now();
       const presenceChanged = refreshPresence(room, now);
+      const timeoutChanged = enforceRankedTimeout(room, now);
 
       if (now > room.expiresAt || room.closedReason) {
-        if (presenceChanged) {
+        if (presenceChanged || timeoutChanged) {
           await sql`
             UPDATE animaestro_rooms
             SET state = ${JSON.stringify(room)}::jsonb, updated_at = NOW()
@@ -85,7 +93,7 @@ export default async function handler(
         return;
       }
 
-      let updated = presenceChanged;
+      let updated = presenceChanged || timeoutChanged;
       const me = isHost ? room.host : isGuest ? room.guest : null;
       if (me && view === "state") {
         if (!me.connected || now - (me.lastSeenAt || 0) > 2500) {
@@ -106,11 +114,12 @@ export default async function handler(
       }
 
       if (view === "state") {
-        res.status(200).json({ ok: true, room });
+        res.status(200).json({ ok: true, room: sanitizeRoomForViewer(room, uid) });
       } else {
         res.status(200).json({
           ok: true,
           code: room.code,
+          mode: room.mode || "standard",
           status: room.status,
           hasHost: Boolean(room.host),
           hasGuest: Boolean(room.guest),
@@ -155,6 +164,7 @@ export default async function handler(
       const expectedVersion = room.version || 1;
       const now = Date.now();
       refreshPresence(room, now);
+      enforceRankedTimeout(room, now);
 
       if (now > room.expiresAt || room.closedReason) {
         res.status(410).json({
@@ -227,11 +237,33 @@ export default async function handler(
             }
             break;
           }
+          case "set_mode": {
+            if (room.status === "lobby" && isHost) {
+              room.mode = body.mode === "ranked" ? "ranked" : "standard";
+              if (room.host) room.host.ready = false;
+              if (room.guest) room.guest.ready = false;
+            }
+            break;
+          }
+          case "set_pool": {
+            if (room.status === "lobby" && isHost && Array.isArray(body.selectedAnimeIds)) {
+              room.selectedAnimeIds = body.selectedAnimeIds.filter(
+                (x): x is string => typeof x === "string"
+              );
+              if (room.host) room.host.ready = false;
+              if (room.guest) room.guest.ready = false;
+            }
+            break;
+          }
           case "ready": {
             if (room.status === "lobby") {
               me.ready = Boolean(body.ready);
               if (room.host?.ready && room.guest?.ready) {
-                room.status = "power-selection";
+                if ((room.mode || "standard") === "ranked") {
+                  startRankedDraft(room, now);
+                } else {
+                  room.status = "power-selection";
+                }
               }
             }
             break;
@@ -281,23 +313,32 @@ export default async function handler(
           }
           case "submit_pick": {
             if (room.status === "drafting" && me.submittedRound < room.round) {
-              if (Array.isArray(body.picks)) me.picks = body.picks;
-              if (me.currentCharacterId) {
-                me.usedCharacterIds = Array.from(
-                  new Set([...me.usedCharacterIds, me.currentCharacterId])
-                );
-              }
-              me.currentCharacterId = null;
-              me.rollLocked = false;
-              me.submittedRound = room.round;
-              if (
-                room.host &&
-                room.guest &&
-                room.host.submittedRound >= room.round &&
-                room.guest.submittedRound >= room.round
-              ) {
-                if (room.round >= 9) room.status = "ascension";
-                else room.round += 1;
+              if ((room.mode || "standard") === "ranked") {
+                const pos = String(body.position || "");
+                const rankedRes = submitRankedPick(room, me, pos, now);
+                if (!rankedRes.ok) {
+                  res.status(400).json({ error: rankedRes.error || "Invalid ranked pick." });
+                  return;
+                }
+              } else {
+                if (Array.isArray(body.picks)) me.picks = body.picks;
+                if (me.currentCharacterId) {
+                  me.usedCharacterIds = Array.from(
+                    new Set([...me.usedCharacterIds, me.currentCharacterId])
+                  );
+                }
+                me.currentCharacterId = null;
+                me.rollLocked = false;
+                me.submittedRound = room.round;
+                if (
+                  room.host &&
+                  room.guest &&
+                  room.host.submittedRound >= room.round &&
+                  room.guest.submittedRound >= room.round
+                ) {
+                  if (room.round >= 9) room.status = "ascension";
+                  else room.round += 1;
+                }
               }
             }
             break;
@@ -350,19 +391,30 @@ export default async function handler(
             if (room.status === "complete") {
               me.rematchRequested = true;
               if (room.host?.rematchRequested && room.guest?.rematchRequested) {
-                const h = createPlayer(room.host.uid, room.host.name, now);
-                const g = createPlayer(room.guest.uid, room.guest.name, now);
-                h.connected = room.host.connected;
-                g.connected = room.guest.connected;
-                room.host = h;
-                room.guest = g;
-                room.status = "power-selection";
-                room.round = 0;
-                room.gameNumber += 1;
-                room.winnerUid = null;
-                room.forfeitedByUid = null;
-                room.endReason = null;
+                if ((room.mode || "standard") === "ranked") {
+                  room.gameNumber += 1;
+                  startRankedDraft(room, now);
+                } else {
+                  const h = createPlayer(room.host.uid, room.host.name, now);
+                  const g = createPlayer(room.guest.uid, room.guest.name, now);
+                  h.connected = room.host.connected;
+                  g.connected = room.guest.connected;
+                  room.host = h;
+                  room.guest = g;
+                  room.status = "power-selection";
+                  room.round = 0;
+                  room.gameNumber += 1;
+                  room.winnerUid = null;
+                  room.forfeitedByUid = null;
+                  room.endReason = null;
+                }
               }
+            }
+            break;
+          }
+          case "return_to_lobby": {
+            if (room.status === "complete") {
+              resetRoomToLobby(room);
             }
             break;
           }
@@ -386,7 +438,7 @@ export default async function handler(
         if (room.closedReason) {
           res.status(200).json({ room_closed: true, reason: room.closedReason });
         } else {
-          res.status(200).json({ ok: true, room });
+          res.status(200).json({ ok: true, room: sanitizeRoomForViewer(room, uid) });
         }
         return;
       }

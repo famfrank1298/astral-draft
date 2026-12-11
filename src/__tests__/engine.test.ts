@@ -25,7 +25,15 @@ import {
   saveAnimeDefaults,
   validatePoolSize,
 } from "../engine/pool.ts";
-import { resolveMultiplayerMatch } from "../engine/multiplayer.ts";
+import { resolveMultiplayerMatch, resolveRankedMatch } from "../engine/multiplayer.ts";
+import {
+  drawRankedDeck,
+  enforceRankedTimeout,
+  sanitizeRoomForViewer,
+  scoreRankedPlacement,
+  startRankedDraft,
+  submitRankedPick,
+} from "../../shared/rankedCore.mjs";
 
 const typedDataset = dataset as DatasetFile;
 const findChar = (id: string): Character => {
@@ -282,5 +290,153 @@ describe("multiplayer match resolution", () => {
     expect(outcome.p2FinalPicks.length).toBe(9);
     expect(outcome.positionResults.length).toBe(9);
     expect(outcome.p1DecoySiphon).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("ranked mode engine & security", () => {
+  it("scores the same character differently by position and matches shared core logic", () => {
+    const naruto = findChar("naruto-uzumaki");
+    const cap = scoreRankedPlacement("naruto-uzumaki", "Captain");
+    const iqRole = scoreRankedPlacement("naruto-uzumaki", "Strategist");
+    expect(cap?.power).toBe(calculateBasePower(naruto, "Captain"));
+    expect(iqRole?.power).toBe(calculateBasePower(naruto, "Strategist"));
+    expect(cap?.power).not.toBe(iqRole?.power);
+
+    const deck = drawRankedDeck(["naruto"], 8);
+    expect(deck.length).toBe(8);
+    expect(new Set(deck).size).toBe(8);
+  });
+
+  it("enforces duplicate position prevention, anti-preview, hidden round picks & timeout auto-place", () => {
+    const room: {
+      code: string;
+      mode: string;
+      status: string;
+      round: number;
+      gameNumber: number;
+      selectedAnimeIds: string[];
+      rankedDeckIds: string[];
+      sharedCharacterId: string | null;
+      host: {
+        uid: string;
+        name: string;
+        ready: boolean;
+        picks: Array<{ round: number; position: string; power: number; autoPlaced?: boolean }>;
+      };
+      guest: {
+        uid: string;
+        name: string;
+        ready: boolean;
+        picks: Array<{ round: number; position: string; power: number; autoPlaced?: boolean }>;
+      };
+    } = {
+      code: "RANK1",
+      mode: "ranked",
+      status: "lobby",
+      round: 0,
+      gameNumber: 1,
+      selectedAnimeIds: ["naruto"],
+      rankedDeckIds: [],
+      sharedCharacterId: null,
+      host: { uid: "h1", name: "Host", ready: true, picks: [] },
+      guest: { uid: "g1", name: "Guest", ready: true, picks: [] },
+    };
+    const t0 = 1_700_000_000_000;
+    startRankedDraft(room, t0);
+
+    expect(room.status).toBe("drafting");
+    expect(room.round).toBe(1);
+    expect(room.rankedDeckIds.length).toBe(8);
+    expect(room.sharedCharacterId).toBe(room.rankedDeckIds[0]);
+
+    // Sanitizer hides future deck IDs from both players
+    const hostViewBefore = sanitizeRoomForViewer(room, "h1");
+    expect("rankedDeckIds" in hostViewBefore).toBe(false);
+    expect(hostViewBefore.sharedCharacterId).toBe(room.rankedDeckIds[0]);
+
+    // Host locks Round 1 -> Guest cannot see Host's Round 1 placement until Guest also locks!
+    const ok1 = submitRankedPick(room, room.host, "Captain", t0 + 1000);
+    expect(ok1.ok).toBe(true);
+    const guestViewMid = sanitizeRoomForViewer(room, "g1");
+    expect(guestViewMid.host.picks.length).toBe(0);
+
+    // Timeout auto-places Guest into first open Core position ("Captain") and advances to Round 2
+    const timedOut = enforceRankedTimeout(room, t0 + 46_000);
+    expect(timedOut).toBe(true);
+    expect(room.round).toBe(2);
+    expect(room.guest.picks[0].position).toBe("Captain");
+    expect(room.guest.picks[0].autoPlaced).toBe(true);
+
+    // Prevent placing twice into Captain
+    const dupRes = submitRankedPick(room, room.host, "Captain", t0 + 47_000);
+    expect(dupRes.ok).toBe(false);
+    expect(dupRes.error).toMatch(/already filled/i);
+  });
+
+  it("resolves tiebreakers: total score -> highest card -> slot wins -> shared draw", () => {
+    const tieHighest = resolveRankedMatch(
+      {
+        id: "p1",
+        picks: [
+          { round: 1, characterId: "a", position: "Captain", power: 95, grade: "S+" },
+          { round: 2, characterId: "b", position: "Vice Captain", power: 65, grade: "C" },
+        ],
+      },
+      {
+        id: "p2",
+        picks: [
+          { round: 1, characterId: "a", position: "Captain", power: 80, grade: "A" },
+          { round: 2, characterId: "b", position: "Vice Captain", power: 80, grade: "A" },
+        ],
+      }
+    );
+    expect(tieHighest.p1TotalScore).toBe(160);
+    expect(tieHighest.p2TotalScore).toBe(160);
+    expect(tieHighest.winnerId).toBe("p1");
+    expect(tieHighest.decidedBy).toBe("tiebreaker_highest_card");
+
+    const tieSlotWins = resolveRankedMatch(
+      {
+        id: "p1",
+        picks: [
+          { round: 1, characterId: "a", position: "Captain", power: 90, grade: "S" },
+          { round: 2, characterId: "b", position: "Support", power: 85, grade: "A+" },
+          { round: 3, characterId: "c", position: "Ace", power: 80, grade: "A" },
+          { round: 4, characterId: "d", position: "Scout", power: 65, grade: "C" },
+        ],
+      },
+      {
+        id: "p2",
+        picks: [
+          { round: 1, characterId: "a", position: "Captain", power: 90, grade: "S" },
+          { round: 2, characterId: "b", position: "Support", power: 80, grade: "A" },
+          { round: 3, characterId: "c", position: "Ace", power: 75, grade: "B+" },
+          { round: 4, characterId: "d", position: "Scout", power: 75, grade: "B+" },
+        ],
+      }
+    );
+    expect(tieSlotWins.p1TotalScore).toBe(320);
+    expect(tieSlotWins.p2TotalScore).toBe(320);
+    expect(tieSlotWins.p1SlotWins).toBe(2);
+    expect(tieSlotWins.p2SlotWins).toBe(1);
+    expect(tieSlotWins.winnerId).toBe("p1");
+    expect(tieSlotWins.decidedBy).toBe("tiebreaker_slot_wins");
+
+    const exactDraw = resolveRankedMatch(
+      {
+        id: "p1",
+        picks: [
+          { round: 1, characterId: "a", position: "Captain", power: 85, grade: "A+" },
+        ],
+      },
+      {
+        id: "p2",
+        picks: [
+          { round: 1, characterId: "a", position: "Captain", power: 85, grade: "A+" },
+        ],
+      }
+    );
+    expect(exactDraw.winnerId).toBeNull();
+    expect(exactDraw.decidedBy).toBe("draw");
   });
 });

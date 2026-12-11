@@ -28,6 +28,7 @@ import type {
 } from "../types/game.ts";
 import { CharacterCard } from "../components/CharacterCard.tsx";
 import { PositionSlotCard } from "../components/PositionSlotCard.tsx";
+import { BreakdownToggle } from "../components/BreakdownToggle.tsx";
 import {
   DynamicDuoOverlay,
   HighPickOverlay,
@@ -328,32 +329,40 @@ function SoloDraftBoard() {
         </div>
 
         {/* 8 Position Slots */}
-        <div className="grid gap-3 sm:grid-cols-2">
-          {CORE_POSITIONS.map((pos) => {
-            const pick = picks.find((p) => p.position === pos);
-            return (
-              <PositionSlotCard
-                key={pos}
-                position={pos}
-                pick={pick}
-                isSelected={selectedSlot === pos}
-                isDragOver={dragOverSlot === pos}
-                disabled={Boolean(pick) || finishing}
-                onClick={() => handleSlotTap(pos)}
-                onDragOver={(e) => {
-                  if (pick || finishing) return;
-                  e.preventDefault();
-                  setDragOverSlot(pos);
-                }}
-                onDragLeave={() => setDragOverSlot(null)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDragOverSlot(null);
-                  commitPick(pos);
-                }}
-              />
-            );
-          })}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-slate-300">
+              Position Slots
+            </span>
+            <BreakdownToggle />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {CORE_POSITIONS.map((pos) => {
+              const pick = picks.find((p) => p.position === pos);
+              return (
+                <PositionSlotCard
+                  key={pos}
+                  position={pos}
+                  pick={pick}
+                  isSelected={selectedSlot === pos}
+                  isDragOver={dragOverSlot === pos}
+                  disabled={Boolean(pick) || finishing}
+                  onClick={() => handleSlotTap(pos)}
+                  onDragOver={(e) => {
+                    if (pick || finishing) return;
+                    e.preventDefault();
+                    setDragOverSlot(pos);
+                  }}
+                  onDragLeave={() => setDragOverSlot(null)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragOverSlot(null);
+                    commitPick(pos);
+                  }}
+                />
+              );
+            })}
+          </div>
         </div>
       </div>
 

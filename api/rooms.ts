@@ -31,6 +31,7 @@ export default async function handler(
     await sql`DELETE FROM animaestro_rooms WHERE expires_at < NOW()`;
 
     const body = parseBody(req);
+    const mode = body.mode === "ranked" ? "ranked" : "standard";
     const selectedAnimeIds = Array.isArray(body.selectedAnimeIds)
       ? body.selectedAnimeIds.filter((x): x is string => typeof x === "string")
       : [];
@@ -57,10 +58,15 @@ export default async function handler(
       initialized: true,
       createdAt: now,
       expiresAt,
+      mode,
       status: "lobby",
       round: 0,
       gameNumber: 1,
       selectedAnimeIds,
+      rankedDeckIds: [],
+      sharedCharacterId: null,
+      roundDeadlineAt: null,
+      rankedResult: null,
       host: uid ? createPlayer(uid, name, now) : null,
       guest: null,
       winnerUid: null,

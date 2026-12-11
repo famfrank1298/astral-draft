@@ -8,6 +8,7 @@ import {
 import { PositionIcon } from "./PositionIcon.tsx";
 import { getGradeFrameClasses } from "./CharacterCard.tsx";
 import { CharacterPortrait } from "./CharacterPortrait.tsx";
+import { useOptionalDraftConfig } from "../context/DraftConfigContext.tsx";
 
 interface PositionSlotCardProps {
   position: DraftPosition;
@@ -37,6 +38,8 @@ export function PositionSlotCard({
   onDrop,
 }: PositionSlotCardProps) {
   const [showInfo, setShowInfo] = useState(false);
+  const showAllBreakdowns = useOptionalDraftConfig()?.showAllBreakdowns ?? false;
+  const isBreakdownOpen = showAllBreakdowns || showInfo;
 
   const infoText =
     position in CORE_POSITION_DESCRIPTIONS
@@ -97,6 +100,11 @@ export function PositionSlotCard({
               </span>
             )}
           </div>
+          {showAllBreakdowns && showBreakdownToggle && infoText && (
+            <p className="mt-1.5 border-t border-blue-300/10 pt-1 text-[10px] font-medium leading-snug text-sky-200/85">
+              Weights: {infoText}
+            </p>
+          )}
         </div>
       </div>
     );
@@ -161,22 +169,36 @@ export function PositionSlotCard({
       </button>
 
       {showBreakdownToggle && infoText && (
-        <div className="border-t border-blue-300/10 px-3 py-1.5 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowInfo((v) => !v);
-            }}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-200/80 hover:text-amber-200"
-          >
-            <Info className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{showInfo ? "Hide weights" : "Position weights"}</span>
-          </button>
-          {showInfo && (
-            <span className="text-[10px] font-medium text-amber-200/90 text-right">
-              {infoText}
-            </span>
+        <div className="border-t border-blue-300/10 px-3 py-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          {showAllBreakdowns ? (
+            <>
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-sky-300/85">
+                <Info className="h-3 w-3 shrink-0" aria-hidden="true" />
+                Weights
+              </span>
+              <span className="text-[11px] font-medium leading-snug text-amber-200/90">
+                {infoText}
+              </span>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowInfo((v) => !v);
+                }}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-200/80 hover:text-amber-200"
+              >
+                <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{showInfo ? "Hide weights" : "Position weights"}</span>
+              </button>
+              {isBreakdownOpen && (
+                <span className="text-[10px] font-medium leading-snug text-amber-200/90 text-right">
+                  {infoText}
+                </span>
+              )}
+            </>
           )}
         </div>
       )}

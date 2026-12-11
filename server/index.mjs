@@ -3,6 +3,13 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { WebSocketServer } from "ws";
+import {
+  enforceRankedTimeout,
+  resetRoomToLobby,
+  sanitizeRoomForViewer,
+  startRankedDraft,
+  submitRankedPick,
+} from "../shared/rankedCore.mjs";
 
 const PORT = Number(process.env.PORT || 8787);
 const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -140,30 +147,17 @@ function checkFeedbackRateLimit(ip) {
   return { ok: true };
 }
 
-function sanitizeRoomState(room) {
-  return {
-    code: room.code,
-    status: room.status,
-    round: room.round,
-    gameNumber: room.gameNumber,
-    selectedAnimeIds: room.selectedAnimeIds,
-    host: room.host,
-    guest: room.guest,
-    winnerUid: room.winnerUid,
-    forfeitedByUid: room.forfeitedByUid,
-    endReason: room.endReason,
-    closedReason: room.closedReason,
-    expiresAt: room.expiresAt,
-  };
-}
-
 function broadcastRoom(room) {
   const sockets = roomSockets.get(room.code);
   if (!sockets) return;
-  const payload = JSON.stringify({ type: "state", room: sanitizeRoomState(room) });
-  for (const ws of sockets.values()) {
+  for (const [viewerUid, ws] of sockets.entries()) {
     if (ws.readyState === 1) {
-      ws.send(payload);
+      ws.send(
+        JSON.stringify({
+          type: "state",
+          room: sanitizeRoomForViewer(room, viewerUid),
+        })
+      );
     }
   }
 }
@@ -216,8 +210,11 @@ setInterval(() => {
       if (room.host) room.host.ready = false;
       broadcastRoom(room);
     }
+    if (enforceRankedTimeout(room, now)) {
+      broadcastRoom(room);
+    }
   }
-}, 5000);
+}, 2000);
 
 function readJsonBody(req) {
   return new Promise((resolve, reject) => {
@@ -421,10 +418,15 @@ const server = http.createServer(async (req, res) => {
       initialized: true,
       createdAt: now,
       expiresAt: now + ROOM_TTL_MS,
+      mode: body.mode === "ranked" ? "ranked" : "standard",
       status: "lobby",
       round: 0,
       gameNumber: 1,
       selectedAnimeIds: Array.isArray(body.selectedAnimeIds) ? body.selectedAnimeIds : [],
+      rankedDeckIds: [],
+      sharedCharacterId: null,
+      roundDeadlineAt: null,
+      rankedResult: null,
       host: null,
       guest: null,
       winnerUid: null,
@@ -465,6 +467,7 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, {
       ok: true,
       code: room.code,
+      mode: room.mode || "standard",
       status: room.status,
       hasHost: Boolean(room.host),
       hasGuest: Boolean(room.guest),
@@ -516,10 +519,15 @@ function handleMatchmake(ws, url) {
       initialized: true,
       createdAt: now,
       expiresAt: now + ROOM_TTL_MS,
+      mode: "standard",
       status: "lobby",
       round: 0,
       gameNumber: 1,
       selectedAnimeIds: [],
+      rankedDeckIds: [],
+      sharedCharacterId: null,
+      roundDeadlineAt: null,
+      rankedResult: null,
       host: null,
       guest: null,
       winnerUid: null,
@@ -659,9 +667,19 @@ function handleRoomSocket(ws, url, code) {
         ws.close(1000, "Left room");
         return;
       }
+      case "set_mode": {
+        if (room.status === "lobby" && isHost) {
+          room.mode = msg.mode === "ranked" ? "ranked" : "standard";
+          if (room.host) room.host.ready = false;
+          if (room.guest) room.guest.ready = false;
+        }
+        break;
+      }
       case "set_pool": {
         if (room.status === "lobby" && isHost && Array.isArray(msg.selectedAnimeIds)) {
           room.selectedAnimeIds = msg.selectedAnimeIds;
+          if (room.host) room.host.ready = false;
+          if (room.guest) room.guest.ready = false;
         }
         break;
       }
@@ -669,7 +687,11 @@ function handleRoomSocket(ws, url, code) {
         if (room.status !== "lobby") break;
         me.ready = Boolean(msg.ready);
         if (room.host?.ready && room.guest?.ready) {
-          room.status = "power-selection";
+          if ((room.mode || "standard") === "ranked") {
+            startRankedDraft(room, Date.now());
+          } else {
+            room.status = "power-selection";
+          }
         }
         break;
       }
@@ -711,21 +733,29 @@ function handleRoomSocket(ws, url, code) {
       }
       case "submit_pick": {
         if (room.status !== "drafting" || me.submittedRound >= room.round) break;
-        if (Array.isArray(msg.picks)) me.picks = msg.picks;
-        if (me.currentCharacterId) {
-          me.usedCharacterIds = Array.from(new Set([...me.usedCharacterIds, me.currentCharacterId]));
-        }
-        me.currentCharacterId = null;
-        me.rollLocked = false;
-        me.submittedRound = room.round;
-        if (
-          room.host &&
-          room.guest &&
-          room.host.submittedRound >= room.round &&
-          room.guest.submittedRound >= room.round
-        ) {
-          if (room.round >= 9) room.status = "ascension";
-          else room.round += 1;
+        if ((room.mode || "standard") === "ranked") {
+          const resRanked = submitRankedPick(room, me, String(msg.position || ""), Date.now());
+          if (!resRanked.ok) {
+            ws.send(JSON.stringify({ type: "error", message: resRanked.error || "Invalid ranked pick" }));
+            return;
+          }
+        } else {
+          if (Array.isArray(msg.picks)) me.picks = msg.picks;
+          if (me.currentCharacterId) {
+            me.usedCharacterIds = Array.from(new Set([...me.usedCharacterIds, me.currentCharacterId]));
+          }
+          me.currentCharacterId = null;
+          me.rollLocked = false;
+          me.submittedRound = room.round;
+          if (
+            room.host &&
+            room.guest &&
+            room.host.submittedRound >= room.round &&
+            room.guest.submittedRound >= room.round
+          ) {
+            if (room.round >= 9) room.status = "ascension";
+            else room.round += 1;
+          }
         }
         break;
       }
@@ -767,18 +797,29 @@ function handleRoomSocket(ws, url, code) {
         if (room.status !== "complete") break;
         me.rematchRequested = true;
         if (room.host?.rematchRequested && room.guest?.rematchRequested) {
-          const h = createPlayer(room.host.uid, room.host.name);
-          const g = createPlayer(room.guest.uid, room.guest.name);
-          h.connected = room.host.connected;
-          g.connected = room.guest.connected;
-          room.host = h;
-          room.guest = g;
-          room.status = "power-selection";
-          room.round = 0;
-          room.gameNumber += 1;
-          room.winnerUid = null;
-          room.forfeitedByUid = null;
-          room.endReason = null;
+          if ((room.mode || "standard") === "ranked") {
+            room.gameNumber += 1;
+            startRankedDraft(room, Date.now());
+          } else {
+            const h = createPlayer(room.host.uid, room.host.name);
+            const g = createPlayer(room.guest.uid, room.guest.name);
+            h.connected = room.host.connected;
+            g.connected = room.guest.connected;
+            room.host = h;
+            room.guest = g;
+            room.status = "power-selection";
+            room.round = 0;
+            room.gameNumber += 1;
+            room.winnerUid = null;
+            room.forfeitedByUid = null;
+            room.endReason = null;
+          }
+        }
+        break;
+      }
+      case "return_to_lobby": {
+        if (room.status === "complete") {
+          resetRoomToLobby(room);
         }
         break;
       }

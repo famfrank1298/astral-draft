@@ -89,6 +89,7 @@ export interface RoomState {
   initialized: boolean;
   createdAt: number;
   expiresAt: number;
+  mode: "standard" | "ranked";
   status:
     | "lobby"
     | "power-selection"
@@ -99,6 +100,20 @@ export interface RoomState {
   round: number;
   gameNumber: number;
   selectedAnimeIds: string[];
+  rankedDeckIds?: string[];
+  sharedCharacterId?: string | null;
+  roundDeadlineAt?: number | null;
+  rankedResult?: {
+    winnerUid: string | null;
+    decidedBy: string;
+    reasonLabel: string;
+    hostTotalScore: number;
+    guestTotalScore: number;
+    hostHighestScore: number;
+    guestHighestScore: number;
+    hostSlotWins: number;
+    guestSlotWins: number;
+  } | null;
   host: PlayerSnapshot | null;
   guest: PlayerSnapshot | null;
   winnerUid: string | null;

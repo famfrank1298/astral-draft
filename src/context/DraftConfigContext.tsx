@@ -16,6 +16,17 @@ import {
 } from "../engine/pool.ts";
 import { isSfxMuted, setSfxMuted } from "../utils/sfx.ts";
 
+const SHOW_ALL_BREAKDOWNS_KEY = "animaestro.show-all-breakdowns.v1";
+
+function loadShowAllBreakdowns(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(SHOW_ALL_BREAKDOWNS_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
 interface DraftConfigContextValue {
   datasetReady: boolean;
   allAnime: readonly AnimeSeries[];
@@ -24,6 +35,7 @@ interface DraftConfigContextValue {
   selectedPoolCharacters: Character[];
   hasSavedDefaults: boolean;
   sfxMuted: boolean;
+  showAllBreakdowns: boolean;
   setSelectedAnimeIds: (ids: string[]) => void;
   toggleAnime: (id: string) => void;
   selectAllAnime: () => void;
@@ -33,6 +45,7 @@ interface DraftConfigContextValue {
   applySavedDefaults: () => boolean;
   resetSavedDefaults: () => void;
   toggleSfxMute: () => void;
+  toggleShowAllBreakdowns: () => void;
 }
 
 const DraftConfigContext = createContext<DraftConfigContextValue | null>(null);
@@ -77,6 +90,9 @@ export function DraftConfigProvider({
     return saved ?? initialDataset.anime.map((a) => a.id);
   });
   const [sfxMuted, setSfxMutedState] = useState<boolean>(() => isSfxMuted());
+  const [showAllBreakdowns, setShowAllBreakdowns] = useState<boolean>(() =>
+    loadShowAllBreakdowns()
+  );
 
   useEffect(() => {
     if (loadedDataset) return;
@@ -146,6 +162,20 @@ export function DraftConfigProvider({
     });
   }, []);
 
+  const toggleShowAllBreakdowns = useCallback(() => {
+    setShowAllBreakdowns((prev) => {
+      const next = !prev;
+      try {
+        if (typeof window !== "undefined") {
+          window.localStorage.setItem(SHOW_ALL_BREAKDOWNS_KEY, String(next));
+        }
+      } catch {
+        // Ignore storage write errors in restricted browsing modes.
+      }
+      return next;
+    });
+  }, []);
+
   const value: DraftConfigContextValue = {
     datasetReady: loadedDataset !== null,
     allAnime,
@@ -154,6 +184,7 @@ export function DraftConfigProvider({
     selectedPoolCharacters,
     hasSavedDefaults,
     sfxMuted,
+    showAllBreakdowns,
     setSelectedAnimeIds,
     toggleAnime,
     selectAllAnime,
@@ -163,6 +194,7 @@ export function DraftConfigProvider({
     applySavedDefaults,
     resetSavedDefaults,
     toggleSfxMute,
+    toggleShowAllBreakdowns,
   };
 
   return (
@@ -170,6 +202,10 @@ export function DraftConfigProvider({
       {children}
     </DraftConfigContext.Provider>
   );
+}
+
+export function useOptionalDraftConfig(): DraftConfigContextValue | null {
+  return useContext(DraftConfigContext);
 }
 
 export function useDraftConfig(): DraftConfigContextValue {

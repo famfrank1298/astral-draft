@@ -183,3 +183,145 @@ export function resolveMultiplayerMatch(
     positionResults,
   };
 }
+
+export const RANKED_ROUND_DURATION_MS = 45_000;
+
+export interface RankedPickEntry {
+  round: number;
+  characterId: string;
+  position: string;
+  power: number;
+  grade: string;
+  autoPlaced?: boolean;
+}
+
+export interface RankedRoundComparison {
+  round: number;
+  characterId: string;
+  p1Position: string;
+  p1Power: number;
+  p1AutoPlaced: boolean;
+  p2Position: string;
+  p2Power: number;
+  p2AutoPlaced: boolean;
+  roundLeader: "p1" | "p2" | "tie";
+}
+
+export interface RankedMatchOutcome {
+  p1TotalScore: number;
+  p2TotalScore: number;
+  p1HighestScore: number;
+  p2HighestScore: number;
+  p1SlotWins: number;
+  p2SlotWins: number;
+  winnerId: string | null; // null = shared draw
+  decidedBy:
+    | "score"
+    | "tiebreaker_highest_card"
+    | "tiebreaker_slot_wins"
+    | "draw";
+  reasonLabel: string;
+  roundComparisons: RankedRoundComparison[];
+  slotComparisons: PositionBattleResult[];
+}
+
+export function resolveRankedMatch(
+  p1: { id: string; picks: RankedPickEntry[] },
+  p2: { id: string; picks: RankedPickEntry[] }
+): RankedMatchOutcome {
+  const p1TotalScore = p1.picks.reduce((sum, pk) => sum + (pk.power || 0), 0);
+  const p2TotalScore = p2.picks.reduce((sum, pk) => sum + (pk.power || 0), 0);
+  const p1HighestScore = p1.picks.reduce(
+    (max, pk) => Math.max(max, pk.power || 0),
+    0
+  );
+  const p2HighestScore = p2.picks.reduce(
+    (max, pk) => Math.max(max, pk.power || 0),
+    0
+  );
+
+  let p1SlotWins = 0;
+  let p2SlotWins = 0;
+  const slotComparisons: PositionBattleResult[] = [];
+  for (const pos of CORE_POSITIONS) {
+    const a = p1.picks.find((pk) => pk.position === pos);
+    const b = p2.picks.find((pk) => pk.position === pos);
+    const p1Pow = a?.power ?? 0;
+    const p2Pow = b?.power ?? 0;
+    let winner: "p1" | "p2" | "tie" = "tie";
+    if (p1Pow > p2Pow) {
+      winner = "p1";
+      p1SlotWins += 1;
+    } else if (p2Pow > p1Pow) {
+      winner = "p2";
+      p2SlotWins += 1;
+    }
+    slotComparisons.push({
+      label: pos,
+      p1Power: p1Pow,
+      p2Power: p2Pow,
+      winner,
+      pointsAwarded: winner === "tie" ? 0 : 1,
+    });
+  }
+
+  const maxRounds = Math.max(p1.picks.length, p2.picks.length, 8);
+  const roundComparisons: RankedRoundComparison[] = [];
+  for (let r = 1; r <= maxRounds; r++) {
+    const a = p1.picks.find((pk) => pk.round === r) ?? p1.picks[r - 1];
+    const b = p2.picks.find((pk) => pk.round === r) ?? p2.picks[r - 1];
+    if (!a && !b) continue;
+    const p1Pow = a?.power ?? 0;
+    const p2Pow = b?.power ?? 0;
+    roundComparisons.push({
+      round: r,
+      characterId: a?.characterId ?? b?.characterId ?? "",
+      p1Position: a?.position ?? "—",
+      p1Power: p1Pow,
+      p1AutoPlaced: Boolean(a?.autoPlaced),
+      p2Position: b?.position ?? "—",
+      p2Power: p2Pow,
+      p2AutoPlaced: Boolean(b?.autoPlaced),
+      roundLeader: p1Pow > p2Pow ? "p1" : p2Pow > p1Pow ? "p2" : "tie",
+    });
+  }
+
+  let winnerId: string | null = null;
+  let decidedBy: RankedMatchOutcome["decidedBy"] = "draw";
+  let reasonLabel =
+    "Shared Draw — Tied on Total Score, Highest Card Score & Position Wins";
+
+  if (p1TotalScore !== p2TotalScore) {
+    winnerId = p1TotalScore > p2TotalScore ? p1.id : p2.id;
+    decidedBy = "score";
+    reasonLabel = "Higher Total Placement Score";
+  } else if (p1HighestScore !== p2HighestScore) {
+    winnerId = p1HighestScore > p2HighestScore ? p1.id : p2.id;
+    decidedBy = "tiebreaker_highest_card";
+    reasonLabel = `Tiebreaker 1: Highest Single-Card Score (${Math.max(
+      p1HighestScore,
+      p2HighestScore
+    )})`;
+  } else if (p1SlotWins !== p2SlotWins) {
+    winnerId = p1SlotWins > p2SlotWins ? p1.id : p2.id;
+    decidedBy = "tiebreaker_slot_wins";
+    reasonLabel = `Tiebreaker 2: More Head-to-Head Position Wins (${Math.max(
+      p1SlotWins,
+      p2SlotWins
+    )}/8)`;
+  }
+
+  return {
+    p1TotalScore,
+    p2TotalScore,
+    p1HighestScore,
+    p2HighestScore,
+    p1SlotWins,
+    p2SlotWins,
+    winnerId,
+    decidedBy,
+    reasonLabel,
+    roundComparisons,
+    slotComparisons,
+  };
+}

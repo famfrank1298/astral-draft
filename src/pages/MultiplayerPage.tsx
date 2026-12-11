@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
+  Award,
   Check,
+  Clock,
   Copy,
   EyeOff,
   Flag,
@@ -39,9 +41,14 @@ import {
   rollWildcardStats,
 } from "../engine/scoring.ts";
 import {
+  RANKED_ROUND_DURATION_MS,
   resolveMultiplayerMatch,
+  resolveRankedMatch,
   type MultiplayerMatchOutcome,
+  type RankedMatchOutcome,
+  type RankedPickEntry,
 } from "../engine/multiplayer.ts";
+import { getPickGradeFromPower } from "../engine/scoring.ts";
 import type {
   AscensionId,
   Character,
@@ -52,6 +59,7 @@ import type {
 } from "../types/game.ts";
 import { CharacterCard } from "../components/CharacterCard.tsx";
 import { PositionSlotCard } from "../components/PositionSlotCard.tsx";
+import { BreakdownToggle } from "../components/BreakdownToggle.tsx";
 import { HowToPlayModal } from "../components/RevealOverlays.tsx";
 import {
   playClickSfx,
@@ -62,6 +70,7 @@ import {
 } from "../utils/sfx.ts";
 
 const HISTORY_KEY = "animaestro.mp-history.v1";
+const RANKED_RECORD_KEY = "animaestro.ranked-record.v1";
 const NAME_KEY = "animaestro.mp-name.v1";
 const UID_KEY = "animaestro.mp-uid.v1";
 const ACTIVE_ROOM_KEY = "animaestro.mp-active-room.v1";
@@ -101,7 +110,7 @@ function getMultiplayerEndpoints(): {
 
 interface MatchHistoryEntry {
   id: string;
-  mode: "local" | "online";
+  mode: "local" | "online" | "ranked";
   opponentName: string;
   result: "win" | "loss" | "draw";
   myPoints: number;
@@ -109,6 +118,42 @@ interface MatchHistoryEntry {
   myPower: number;
   oppPower: number;
   date: string;
+}
+
+interface RankedRecord {
+  wins: number;
+  losses: number;
+  draws: number;
+}
+
+function loadRankedRecord(): RankedRecord {
+  try {
+    const raw = window.localStorage.getItem(RANKED_RECORD_KEY);
+    if (!raw) return { wins: 0, losses: 0, draws: 0 };
+    const parsed = JSON.parse(raw) as Partial<RankedRecord>;
+    return {
+      wins: Number(parsed.wins || 0),
+      losses: Number(parsed.losses || 0),
+      draws: Number(parsed.draws || 0),
+    };
+  } catch {
+    return { wins: 0, losses: 0, draws: 0 };
+  }
+}
+
+function updateRankedRecord(result: "win" | "loss" | "draw"): RankedRecord {
+  const cur = loadRankedRecord();
+  const next: RankedRecord = {
+    wins: cur.wins + (result === "win" ? 1 : 0),
+    losses: cur.losses + (result === "loss" ? 1 : 0),
+    draws: cur.draws + (result === "draw" ? 1 : 0),
+  };
+  try {
+    window.localStorage.setItem(RANKED_RECORD_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+  return next;
 }
 
 interface LocalPlayerState {
@@ -165,6 +210,16 @@ function getOrCreateUid(): string {
   }
 }
 
+interface RemoteRankedPickRaw {
+  round?: number;
+  characterId?: string;
+  position: DraftPosition;
+  power: number;
+  grade?: string;
+  autoPlaced?: boolean;
+  character?: Character;
+}
+
 interface RemotePlayerSnapshot {
   uid: string;
   name: string;
@@ -181,17 +236,31 @@ interface RemotePlayerSnapshot {
   rollLocked: boolean;
   rerollUsed: boolean;
   usedCharacterIds: string[];
-  picks: DraftPick[];
+  picks: Array<DraftPick | RemoteRankedPickRaw>;
   submittedRound: number;
   rematchRequested: boolean;
 }
 
 interface RemoteRoomState {
   code: string;
+  mode?: "standard" | "ranked";
   status: LocalPhase;
   round: number;
   gameNumber: number;
   selectedAnimeIds: string[];
+  sharedCharacterId?: string | null;
+  roundDeadlineAt?: number | null;
+  rankedResult?: {
+    winnerUid: string | null;
+    decidedBy: string;
+    reasonLabel: string;
+    hostTotalScore: number;
+    guestTotalScore: number;
+    hostHighestScore: number;
+    guestHighestScore: number;
+    hostSlotWins: number;
+    guestSlotWins: number;
+  } | null;
   host: RemotePlayerSnapshot | null;
   guest: RemotePlayerSnapshot | null;
   winnerUid: string | null;
@@ -199,6 +268,51 @@ interface RemoteRoomState {
   endReason: "normal" | "forfeit" | null;
   closedReason?: string | null;
   expiresAt?: number;
+}
+
+function toDraftPick(
+  raw: DraftPick | RemoteRankedPickRaw,
+  allCharacters: readonly Character[]
+): DraftPick | null {
+  if ("character" in raw && raw.character && "basePower" in raw) {
+    return raw as DraftPick;
+  }
+  const r = raw as RemoteRankedPickRaw;
+  const char =
+    r.character ?? allCharacters.find((c) => c.id === r.characterId) ?? null;
+  if (!char) return null;
+  return {
+    character: char,
+    position: r.position,
+    basePower: r.power,
+    power: r.power,
+    grade: (r.grade as DraftPick["grade"]) || getPickGradeFromPower(r.power),
+    hasSynergy: false,
+    seriesLinkBonus: 0,
+    hasDynamicDuo: false,
+    dynamicDuoTier: null,
+    dynamicDuoPartnerId: null,
+    dynamicDuoBonus: 0,
+    ascensionBonus: 0,
+    disruptionPenalty: 0,
+    wildcardStats: undefined,
+  };
+}
+
+function toRankedPickEntry(
+  raw: DraftPick | RemoteRankedPickRaw,
+  idx: number
+): RankedPickEntry {
+  const r = raw as RemoteRankedPickRaw;
+  return {
+    round: r.round ?? idx + 1,
+    characterId:
+      r.characterId ?? ("character" in raw && raw.character ? raw.character.id : ""),
+    position: raw.position,
+    power: raw.power,
+    grade: raw.grade || getPickGradeFromPower(raw.power),
+    autoPlaced: Boolean(r.autoPlaced),
+  };
 }
 
 export function MultiplayerPage() {
@@ -237,6 +351,12 @@ function MultiplayerInner() {
   });
   const [showRules, setShowRules] = useState(false);
   const [history, setHistory] = useState<MatchHistoryEntry[]>(() => loadHistory());
+  const [rankedRecord, setRankedRecord] = useState<RankedRecord>(() =>
+    loadRankedRecord()
+  );
+  const [createRoomMode, setCreateRoomMode] = useState<"standard" | "ranked">(
+    "standard"
+  );
 
   // Pass-and-Play Local 1v1 State
   const [p1NameInput, setP1NameInput] = useState("Player 1");
@@ -269,6 +389,10 @@ function MultiplayerInner() {
   const [reconnecting, setReconnecting] = useState(false);
   const [roomState, setRoomState] = useState<RemoteRoomState | null>(null);
   const [onlineOutcome, setOnlineOutcome] = useState<MultiplayerMatchOutcome | null>(null);
+  const [rankedOutcome, setRankedOutcome] = useState<RankedMatchOutcome | null>(null);
+  const [rankedSecondsLeft, setRankedSecondsLeft] = useState<number>(
+    Math.round(RANKED_ROUND_DURATION_MS / 1000)
+  );
   const [selectedOnlineSlot, setSelectedOnlineSlot] = useState<DraftPosition | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -355,12 +479,15 @@ function MultiplayerInner() {
       const isHost = room.host?.uid === myUid;
       const me = isHost ? room.host : room.guest;
       const opp = isHost ? room.guest : room.host;
+      const isRanked = (room.mode || "standard") === "ranked";
 
       if (room.status !== "complete") {
         setOnlineOutcome(null);
+        setRankedOutcome(null);
       }
 
       if (
+        !isRanked &&
         room.status === "drafting" &&
         me &&
         !me.currentCharacterId &&
@@ -385,7 +512,49 @@ function MultiplayerInner() {
         }
       }
 
+      if (isRanked && room.status === "complete" && room.host && room.guest) {
+        const hostEntries = room.host.picks.map(toRankedPickEntry);
+        const guestEntries = room.guest.picks.map(toRankedPickEntry);
+        const res = resolveRankedMatch(
+          { id: room.host.uid, picks: hostEntries },
+          { id: room.guest.uid, picks: guestEntries }
+        );
+        setRankedOutcome(res);
+        if (!recordedGamesRef.current.has(room.gameNumber)) {
+          recordedGamesRef.current.add(room.gameNumber);
+          playWinSfx();
+          const effectiveWinnerUid =
+            room.endReason === "forfeit" ? room.winnerUid : res.winnerId;
+          const matchResult =
+            effectiveWinnerUid === myUid
+              ? "win"
+              : effectiveWinnerUid === null
+              ? "draw"
+              : "loss";
+          const myTotal = isHost ? res.p1TotalScore : res.p2TotalScore;
+          const oppTotal = isHost ? res.p2TotalScore : res.p1TotalScore;
+          const myWins = isHost ? res.p1SlotWins : res.p2SlotWins;
+          const oppWins = isHost ? res.p2SlotWins : res.p1SlotWins;
+          setRankedRecord(updateRankedRecord(matchResult));
+          setHistory(
+            appendHistory({
+              id: crypto.randomUUID(),
+              mode: "ranked",
+              opponentName: opp?.name || "Opponent",
+              result: matchResult,
+              myPoints: myWins,
+              oppPoints: oppWins,
+              myPower: myTotal,
+              oppPower: oppTotal,
+              date: new Date().toLocaleDateString(),
+            })
+          );
+        }
+        return;
+      }
+
       if (
+        !isRanked &&
         room.status === "complete" &&
         room.endReason === "normal" &&
         room.host &&
@@ -404,7 +573,9 @@ function MultiplayerInner() {
             powerPosition: room.host.selectedPowerPosition,
             ascension: room.host.selectedAscension,
             disruption: room.host.selectedDisruption,
-            picks: room.host.picks,
+            picks: room.host.picks
+              .map((p) => toDraftPick(p, allCharacters))
+              .filter((p): p is DraftPick => Boolean(p)),
           },
           {
             id: room.guest.uid,
@@ -412,7 +583,9 @@ function MultiplayerInner() {
             powerPosition: room.guest.selectedPowerPosition,
             ascension: room.guest.selectedAscension,
             disruption: room.guest.selectedDisruption,
-            picks: room.guest.picks,
+            picks: room.guest.picks
+              .map((p) => toDraftPick(p, allCharacters))
+              .filter((p): p is DraftPick => Boolean(p)),
           },
           allCharacters
         );
@@ -714,6 +887,47 @@ function MultiplayerInner() {
     };
   }, []);
 
+  // Countdown timer for Ranked rounds + immediate HTTP sync when deadline hits
+  useEffect(() => {
+    if (
+      !roomState ||
+      (roomState.mode || "standard") !== "ranked" ||
+      roomState.status !== "drafting" ||
+      !roomState.roundDeadlineAt
+    ) {
+      return;
+    }
+    const deadline = roomState.roundDeadlineAt;
+    const code = roomState.code;
+    let pokedAfterDeadline = false;
+
+    const tick = () => {
+      const remainingMs = deadline - Date.now();
+      setRankedSecondsLeft(Math.max(0, Math.ceil(remainingMs / 1000)));
+      if (remainingMs <= -150 && !pokedAfterDeadline && endpoints?.mode === "http") {
+        pokedAfterDeadline = true;
+        void fetch(
+          `${endpoints.httpBase}/api/rooms/${encodeURIComponent(
+            code
+          )}?uid=${encodeURIComponent(myUid)}&view=state`
+        )
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d: { room?: RemoteRoomState } | null) => {
+            if (d?.room) applyIncomingRoomState(d.room);
+          })
+          .catch(() => {});
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 250);
+    return () => window.clearInterval(id);
+  }, [
+    applyIncomingRoomState,
+    endpoints,
+    myUid,
+    roomState,
+  ]);
+
   if (!poolCheck.valid) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
@@ -993,7 +1207,7 @@ function MultiplayerInner() {
       const resp = await fetch(`${endpoints.httpBase}/api/rooms`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ selectedAnimeIds }),
+        body: JSON.stringify({ selectedAnimeIds, mode: createRoomMode }),
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = (await resp.json()) as { code: string };
@@ -1211,36 +1425,44 @@ function MultiplayerInner() {
               </button>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {slots.map((pos) => {
-                const pick = active.picks.find((p) => p.position === pos);
-                const isPower = pos === active.powerPosition;
-                return (
-                  <PositionSlotCard
-                    key={pos}
-                    position={pos}
-                    pick={pick}
-                    isPowerPosition={isPower}
-                    isSelected={selectedSlot === pos}
-                    disabled={Boolean(pick)}
-                    onClick={() => {
-                      if (pick) return;
-                      if (selectedSlot === pos) commitLocalPick(pos);
-                      else {
-                        playSelectSlotSfx();
-                        setSelectedSlot(pos);
-                      }
-                    }}
-                    onDragOver={(e) => {
-                      if (!pick) e.preventDefault();
-                    }}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      commitLocalPick(pos);
-                    }}
-                  />
-                );
-              })}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-300">
+                  Position Slots
+                </span>
+                <BreakdownToggle />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {slots.map((pos) => {
+                  const pick = active.picks.find((p) => p.position === pos);
+                  const isPower = pos === active.powerPosition;
+                  return (
+                    <PositionSlotCard
+                      key={pos}
+                      position={pos}
+                      pick={pick}
+                      isPowerPosition={isPower}
+                      isSelected={selectedSlot === pos}
+                      disabled={Boolean(pick)}
+                      onClick={() => {
+                        if (pick) return;
+                        if (selectedSlot === pos) commitLocalPick(pos);
+                        else {
+                          playSelectSlotSfx();
+                          setSelectedSlot(pos);
+                        }
+                      }}
+                      onDragOver={(e) => {
+                        if (!pick) e.preventDefault();
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        commitLocalPick(pos);
+                      }}
+                    />
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -1436,11 +1658,25 @@ function MultiplayerInner() {
   // ==================== RENDER ONLINE ROOM (WHEN CONNECTED) ====================
   if (tab === "online" && roomState) {
     const isHost = roomState.host?.uid === myUid;
+    const isRanked = (roomState.mode || "standard") === "ranked";
     const me = isHost ? roomState.host : roomState.guest;
     const opp = isHost ? roomState.guest : roomState.host;
-    const myChar = me?.currentCharacterId
-      ? allCharacters.find((c) => c.id === me.currentCharacterId) ?? null
+    const myCharId = isRanked ? roomState.sharedCharacterId : me?.currentCharacterId;
+    const myChar = myCharId
+      ? allCharacters.find((c) => c.id === myCharId) ?? null
       : null;
+    const myHydratedPicks = (me?.picks ?? [])
+      .map((p) => toDraftPick(p, allCharacters))
+      .filter((p): p is DraftPick => Boolean(p));
+    const oppRankedEntries = (opp?.picks ?? []).map(toRankedPickEntry);
+    const myRankedEntries = (me?.picks ?? []).map(toRankedPickEntry);
+    const myRankedRunningScore = myRankedEntries.reduce(
+      (s, p) => s + (p.power || 0),
+      0
+    );
+    const oppRankedRunningScore = oppRankedEntries
+      .filter((p) => p.round < roomState.round || roomState.status === "complete")
+      .reduce((s, p) => s + (p.power || 0), 0);
     const roomPool =
       roomState.selectedAnimeIds.length > 0
         ? filterCharactersByAnimeIds(allCharacters, allAnime, roomState.selectedAnimeIds)
@@ -1466,20 +1702,25 @@ function MultiplayerInner() {
       wsRef.current?.close(1000, "Left room");
       setRoomState(null);
       setOnlineOutcome(null);
+      setRankedOutcome(null);
       setReconnecting(false);
       setSelectedOnlineSlot(null);
     };
 
     const commitOnlinePick = (pos: DraftPosition) => {
       if (!myChar || !me || me.submittedRound >= roomState.round) return;
-      if (me.picks.some((p) => p.position === pos)) return;
+      if (myHydratedPicks.some((p) => p.position === pos)) return;
       playLockSfx();
+      setSelectedOnlineSlot(null);
+      if (isRanked) {
+        sendWs({ type: "submit_pick", position: pos });
+        return;
+      }
       const wStats = pos === "Wildcard" ? rollWildcardStats() : undefined;
       const nextPicks = applyTeamSynergies(
-        [...me.picks, createDraftPick(myChar, pos, wStats)],
+        [...myHydratedPicks, createDraftPick(myChar, pos, wStats)],
         allCharacters
       );
-      setSelectedOnlineSlot(null);
       sendWs({ type: "submit_pick", picks: nextPicks });
     };
 
@@ -1494,6 +1735,12 @@ function MultiplayerInner() {
             <span className="font-mono-num rounded-xl border border-amber-400/40 bg-amber-400/15 px-3 py-1 text-sm font-extrabold tracking-wider text-amber-200">
               ROOM {roomState.code}
             </span>
+            {isRanked && (
+              <span className="inline-flex items-center gap-1 rounded-xl border border-amber-300/60 bg-gradient-to-r from-amber-400/25 to-yellow-500/20 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider text-amber-200">
+                <Award className="h-3.5 w-3.5 text-amber-300" />
+                Ranked
+              </span>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -1580,7 +1827,7 @@ function MultiplayerInner() {
           <div className="rounded-3xl border border-blue-300/20 bg-[#0A1229] p-5 sm:p-7 text-center space-y-5">
             <div>
               <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-amber-300">
-                Game #{roomState.gameNumber} • Pre-Match Lobby
+                Game #{roomState.gameNumber} • {isRanked ? "Ranked Mirror Draft" : "Standard 1v1 Arena"} • Pre-Match Lobby
               </p>
               <h2 className="font-display mt-1 text-2xl sm:text-3xl font-extrabold text-white">
                 {roomState.guest
@@ -1598,6 +1845,55 @@ function MultiplayerInner() {
                   : "Full anime catalog"}
               </p>
             </div>
+
+            {isHost && (
+              <div className="mx-auto inline-flex rounded-2xl border border-blue-300/20 bg-[#071026] p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playClickSfx();
+                    sendWs({ type: "set_mode", mode: "standard" });
+                  }}
+                  className={`min-h-[38px] rounded-xl px-4 py-1.5 text-xs font-extrabold transition ${
+                    !isRanked ? "gold-cta" : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  Standard 1v1
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playClickSfx();
+                    sendWs({ type: "set_mode", mode: "ranked" });
+                  }}
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-extrabold transition ${
+                    isRanked ? "gold-cta" : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  <Award className="h-3.5 w-3.5" />
+                  Ranked Mode
+                </button>
+              </div>
+            )}
+
+            {isRanked && (
+              <div className="mx-auto max-w-2xl rounded-2xl border border-amber-400/35 bg-amber-400/10 p-4 text-left text-xs text-slate-200 space-y-1">
+                <p className="font-extrabold uppercase tracking-wider text-amber-200 flex items-center gap-1.5">
+                  <Award className="h-3.5 w-3.5 text-amber-300" />
+                  Ranked Mirror Rules
+                </p>
+                <p>
+                  Both players draft the <strong>exact same 8 cards</strong> in order (no
+                  previews or rerolls) across the 8 Core Positions. Each round has a{" "}
+                  <strong>45s timer</strong> (auto-places into the first open slot if time runs
+                  out). Opponent placements reveal after each round locks in.
+                </p>
+                <p className="text-sky-200">
+                  <strong>Tiebreakers:</strong> Highest Single-Card Score → Most Position Wins
+                  (/8) → Shared Draw.
+                </p>
+              </div>
+            )}
 
             <div className="grid gap-4 sm:grid-cols-2 text-left">
               <div className="rounded-2xl border border-amber-400/35 bg-[#101D42] p-4 space-y-2">
@@ -1767,12 +2063,33 @@ function MultiplayerInner() {
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-300/15 bg-[#0A1229]/90 px-3 sm:px-4 py-3 text-xs">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono-num rounded-xl border border-amber-400/40 bg-amber-400/10 px-2.5 py-1.5 font-extrabold text-amber-200">
-                  Round {roomState.round} / 9
+                  Round {roomState.round} / {isRanked ? 8 : 9}
                 </span>
-                <span className="text-slate-300">
-                  Your Power Slot:{" "}
-                  <strong className="text-sky-200">{me.selectedPowerPosition}</strong>
-                </span>
+                {isRanked ? (
+                  <>
+                    <span
+                      className={`font-mono-num inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 font-extrabold ${
+                        rankedSecondsLeft <= 10
+                          ? "border-rose-400/60 bg-rose-500/20 text-rose-200 animate-pulse"
+                          : "border-sky-400/40 bg-sky-400/10 text-sky-200"
+                      }`}
+                    >
+                      <Clock className="h-3.5 w-3.5" />
+                      {rankedSecondsLeft}s
+                    </span>
+                    <span className="font-mono-num rounded-xl border border-blue-300/20 bg-[#071026] px-2.5 py-1.5 font-bold text-amber-200">
+                      You: {myRankedRunningScore} pts
+                    </span>
+                    <span className="font-mono-num rounded-xl border border-blue-300/20 bg-[#071026] px-2.5 py-1.5 font-bold text-sky-200">
+                      {opp?.name ?? "Opp"}: {oppRankedRunningScore} pts
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-slate-300">
+                    Your Power Slot:{" "}
+                    <strong className="text-sky-200">{me.selectedPowerPosition}</strong>
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <span
@@ -1795,6 +2112,8 @@ function MultiplayerInner() {
                 <p className="font-mono-num text-xs font-extrabold text-amber-300">
                   {me.submittedRound >= roomState.round
                     ? `Waiting for ${opp?.name ?? "opponent"}…`
+                    : isRanked
+                    ? `Shared Card • Round ${roomState.round}`
                     : "Your Active Draw"}
                 </p>
                 {myChar && me.submittedRound < roomState.round && (
@@ -1808,7 +2127,13 @@ function MultiplayerInner() {
                     {opp?.name ?? "opponent"}.
                   </div>
                 )}
-                {!me.rollLocked &&
+                {isRanked && me.submittedRound < roomState.round && (
+                  <p className="text-center text-[11px] text-slate-400">
+                    Both players receive the identical card. No rerolls or spoilers.
+                  </p>
+                )}
+                {!isRanked &&
+                  !me.rollLocked &&
                   !me.rerollUsed &&
                   myChar &&
                   me.submittedRound < roomState.round && (
@@ -1831,7 +2156,8 @@ function MultiplayerInner() {
                       Fate Rewrite (1 Left)
                     </button>
                   )}
-                {!me.rollLocked &&
+                {!isRanked &&
+                  !me.rollLocked &&
                   myChar &&
                   me.submittedRound < roomState.round && (
                     <button
@@ -1847,41 +2173,96 @@ function MultiplayerInner() {
                   )}
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {[...CORE_POSITIONS, me.selectedPowerPosition!].map((pos) => {
-                  const pick = me.picks.find((p) => p.position === pos);
-                  const slotDisabled =
-                    Boolean(pick) ||
-                    me.submittedRound >= roomState.round ||
-                    !myChar;
-                  return (
-                    <PositionSlotCard
-                      key={pos}
-                      position={pos}
-                      pick={pick}
-                      isPowerPosition={pos === me.selectedPowerPosition}
-                      isSelected={selectedOnlineSlot === pos}
-                      disabled={slotDisabled}
-                      onClick={() => {
-                        if (slotDisabled) return;
-                        if (selectedOnlineSlot === pos) commitOnlinePick(pos);
-                        else {
-                          playSelectSlotSfx();
-                          setSelectedOnlineSlot(pos);
-                        }
-                      }}
-                      onDragOver={(e) => {
-                        if (!slotDisabled) e.preventDefault();
-                      }}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        if (!slotDisabled) commitOnlinePick(pos);
-                      }}
-                    />
-                  );
-                })}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-300">
+                    {isRanked ? "Core Position Slots (8)" : "Position Slots"}
+                  </span>
+                  <BreakdownToggle />
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {(isRanked
+                    ? CORE_POSITIONS
+                    : [...CORE_POSITIONS, me.selectedPowerPosition!]
+                  ).map((pos) => {
+                    const pick = myHydratedPicks.find((p) => p.position === pos);
+                    const slotDisabled =
+                      Boolean(pick) ||
+                      me.submittedRound >= roomState.round ||
+                      !myChar;
+                    return (
+                      <PositionSlotCard
+                        key={pos}
+                        position={pos}
+                        pick={pick}
+                        isPowerPosition={!isRanked && pos === me.selectedPowerPosition}
+                        isSelected={selectedOnlineSlot === pos}
+                        disabled={slotDisabled}
+                        onClick={() => {
+                          if (slotDisabled) return;
+                          if (selectedOnlineSlot === pos) commitOnlinePick(pos);
+                          else {
+                            playSelectSlotSfx();
+                            setSelectedOnlineSlot(pos);
+                          }
+                        }}
+                        onDragOver={(e) => {
+                          if (!slotDisabled) e.preventDefault();
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          if (!slotDisabled) commitOnlinePick(pos);
+                        }}
+                      />
+                    );
+                  })}
+                </div>
               </div>
             </div>
+
+            {isRanked && roomState.round > 1 && (
+              <div className="rounded-2xl border border-blue-300/15 bg-[#0A1229]/90 p-4 space-y-2.5">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-amber-200">
+                  Completed Rounds (Revealed After Both Locked In)
+                </p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {Array.from({ length: roomState.round - 1 }, (_, i) => i + 1).map((r) => {
+                    const mp = myRankedEntries.find((p) => p.round === r);
+                    const op = oppRankedEntries.find((p) => p.round === r);
+                    const ch = allCharacters.find(
+                      (c) => c.id === (mp?.characterId || op?.characterId)
+                    );
+                    return (
+                      <div
+                        key={r}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-300/15 bg-[#071026] px-3 py-2 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-mono-num font-extrabold text-amber-300 mr-1.5">
+                            R{r}
+                          </span>
+                          <span className="font-bold text-white truncate">
+                            {ch?.name ?? "Character"}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 font-mono-num text-[11px]">
+                          <span className="text-amber-200">
+                            You: {mp?.position} ({mp?.power})
+                            {mp?.autoPlaced ? " [AUTO]" : ""}
+                          </span>
+                          <span className="text-slate-500">vs</span>
+                          <span className="text-sky-200">
+                            {opp?.name ?? "Opp"}: {op?.position} ({op?.power})
+                            {op?.autoPlaced ? " [AUTO]" : ""}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {selectedOnlineSlot && me.submittedRound < roomState.round && (
               <div className="fixed inset-x-0 bottom-0 z-40 border-t border-amber-400/40 bg-[#050914]/95 px-4 py-3 backdrop-blur-xl safe-bottom">
@@ -1980,13 +2361,23 @@ function MultiplayerInner() {
           )}
 
         {roomState.status === "complete" && (
-          <div className="rounded-3xl border border-amber-400/40 bg-gradient-to-b from-[#101D42] to-[#071026] p-6 sm:p-8 text-center space-y-5">
-            <Trophy className="mx-auto h-10 w-10 text-amber-300" />
+          <div className="rounded-3xl border border-amber-400/40 bg-gradient-to-b from-[#101D42] to-[#071026] p-5 sm:p-8 text-center space-y-5">
+            {isRanked ? (
+              <Award className="mx-auto h-10 w-10 text-amber-300" />
+            ) : (
+              <Trophy className="mx-auto h-10 w-10 text-amber-300" />
+            )}
             <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-amber-200">
               {roomState.endReason === "forfeit"
                 ? roomState.winnerUid === myUid
                   ? "Victory by Forfeit!"
                   : "Defeat (Forfeit)"
+                : isRanked
+                ? rankedOutcome?.winnerId === myUid
+                  ? "Ranked Victory!"
+                  : rankedOutcome?.winnerId === null
+                  ? "Shared Draw!"
+                  : "Ranked Defeat"
                 : onlineOutcome?.winnerId === myUid
                 ? "Victory!"
                 : onlineOutcome?.winnerId === null
@@ -1994,7 +2385,124 @@ function MultiplayerInner() {
                 : "Defeat"}
             </h2>
 
-            {onlineOutcome && roomState.host && roomState.guest && (
+            {isRanked && rankedOutcome && roomState.host && roomState.guest && (
+              <>
+                <p className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/35 bg-sky-400/10 px-3.5 py-1 text-xs font-bold text-sky-200">
+                  {roomState.endReason === "forfeit"
+                    ? "Decided by Opponent Forfeit"
+                    : rankedOutcome.reasonLabel}
+                </p>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-amber-400/25 bg-[#0A1229] p-4">
+                    <p className="text-xs font-bold uppercase text-amber-200">
+                      {roomState.host.name} {roomState.host.uid === myUid ? "(You)" : ""}
+                    </p>
+                    <p className="font-mono-num mt-1 text-3xl font-extrabold text-white">
+                      {rankedOutcome.p1TotalScore} pts
+                    </p>
+                    <p className="mt-1 text-xs text-slate-300">
+                      Best Card: <strong>{rankedOutcome.p1HighestScore}</strong> •
+                      Position Wins: <strong>{rankedOutcome.p1SlotWins}/8</strong>
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-sky-400/25 bg-[#0A1229] p-4">
+                    <p className="text-xs font-bold uppercase text-sky-200">
+                      {roomState.guest.name} {roomState.guest.uid === myUid ? "(You)" : ""}
+                    </p>
+                    <p className="font-mono-num mt-1 text-3xl font-extrabold text-white">
+                      {rankedOutcome.p2TotalScore} pts
+                    </p>
+                    <p className="mt-1 text-xs text-slate-300">
+                      Best Card: <strong>{rankedOutcome.p2HighestScore}</strong> •
+                      Position Wins: <strong>{rankedOutcome.p2SlotWins}/8</strong>
+                    </p>
+                  </div>
+                </div>
+
+                {/* Round-by-Round Shared Card Placements */}
+                <div className="space-y-2 text-left">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-amber-200">
+                    Identical Card Placements (Round by Round)
+                  </p>
+                  {rankedOutcome.roundComparisons.map((rc) => {
+                    const ch = allCharacters.find((c) => c.id === rc.characterId);
+                    return (
+                      <div
+                        key={rc.round}
+                        className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:gap-3 rounded-xl border border-blue-300/15 bg-[#0A1229]/90 px-3 py-2.5 text-xs"
+                      >
+                        <div
+                          className={`font-bold ${
+                            rc.roundLeader === "p1" ? "text-amber-300" : "text-slate-300"
+                          }`}
+                        >
+                          {rc.p1Position} ({rc.p1Power})
+                          {rc.p1AutoPlaced ? " • AUTO" : ""}
+                        </div>
+                        <span className="rounded-lg bg-blue-950 px-2.5 py-1 text-center text-[11px] font-extrabold text-sky-200">
+                          R{rc.round}: {ch?.name ?? rc.characterId}
+                        </span>
+                        <div
+                          className={`sm:text-right font-bold ${
+                            rc.roundLeader === "p2" ? "text-sky-300" : "text-slate-300"
+                          }`}
+                        >
+                          {rc.p2Position} ({rc.p2Power})
+                          {rc.p2AutoPlaced ? " • AUTO" : ""}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Position-by-Position Side-by-Side Comparison */}
+                <div className="space-y-2 text-left">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-sky-200">
+                    Position Standings Side-by-Side
+                  </p>
+                  {rankedOutcome.slotComparisons.map((row) => {
+                    const p1Pick = roomState.host?.picks
+                      .map((p) => toDraftPick(p, allCharacters))
+                      .find((p) => p?.position === row.label);
+                    const p2Pick = roomState.guest?.picks
+                      .map((p) => toDraftPick(p, allCharacters))
+                      .find((p) => p?.position === row.label);
+                    return (
+                      <div
+                        key={row.label}
+                        className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl border border-blue-300/15 bg-[#0A1229]/90 px-3 py-2 text-xs"
+                      >
+                        <div
+                          className={`truncate font-bold ${
+                            row.winner === "p1" ? "text-amber-300" : "text-slate-300"
+                          }`}
+                        >
+                          {p1Pick?.character.name ?? "—"} ({row.p1Power})
+                        </div>
+                        <span className="rounded-lg bg-blue-950 px-2 py-1 text-[11px] font-extrabold text-sky-200">
+                          {row.label}
+                        </span>
+                        <div
+                          className={`truncate text-right font-bold ${
+                            row.winner === "p2" ? "text-sky-300" : "text-slate-300"
+                          }`}
+                        >
+                          ({row.p2Power}) {p2Pick?.character.name ?? "—"}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <p className="text-[11px] text-slate-400">
+                  Tiebreaker rule: Total Placement Score → Highest Single-Card Score →
+                  Head-to-Head Position Wins (/8) → Shared Draw.
+                </p>
+              </>
+            )}
+
+            {!isRanked && onlineOutcome && roomState.host && roomState.guest && (
               <>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="rounded-2xl border border-blue-300/20 bg-[#0A1229] p-4">
@@ -2031,16 +2539,22 @@ function MultiplayerInner() {
 
                 <div className="space-y-2 text-left">
                   {onlineOutcome.positionResults.map((row) => {
+                    const p1PicksHydrated = roomState.host?.picks
+                      .map((p) => toDraftPick(p, allCharacters))
+                      .filter((p): p is DraftPick => Boolean(p)) ?? [];
+                    const p2PicksHydrated = roomState.guest?.picks
+                      .map((p) => toDraftPick(p, allCharacters))
+                      .filter((p): p is DraftPick => Boolean(p)) ?? [];
                     const p1Pick = row.label.startsWith("Power Slot")
-                      ? onlineOutcome.p1FinalPicks.find(
+                      ? p1PicksHydrated.find(
                           (p) => p.position === roomState.host?.selectedPowerPosition
                         )
-                      : onlineOutcome.p1FinalPicks.find((p) => p.position === row.label);
+                      : p1PicksHydrated.find((p) => p.position === row.label);
                     const p2Pick = row.label.startsWith("Power Slot")
-                      ? onlineOutcome.p2FinalPicks.find(
+                      ? p2PicksHydrated.find(
                           (p) => p.position === roomState.guest?.selectedPowerPosition
                         )
-                      : onlineOutcome.p2FinalPicks.find((p) => p.position === row.label);
+                      : p2PicksHydrated.find((p) => p.position === row.label);
                     return (
                       <div
                         key={row.label}
@@ -2072,20 +2586,32 @@ function MultiplayerInner() {
 
             <div className="flex flex-wrap justify-center gap-3">
               {roomState.host && roomState.guest && (
-                <button
-                  type="button"
-                  onClick={() => sendWs({ type: "request_rematch" })}
-                  className="gold-cta min-h-[48px] rounded-2xl px-6 py-3 text-sm font-extrabold"
-                >
-                  {me?.rematchRequested ? "Waiting for Opponent..." : "Request Rematch"}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => sendWs({ type: "request_rematch" })}
+                    className="gold-cta min-h-[48px] rounded-2xl px-6 py-3 text-sm font-extrabold"
+                  >
+                    {me?.rematchRequested ? "Waiting for Opponent..." : "Request Rematch"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClickSfx();
+                      sendWs({ type: "return_to_lobby" });
+                    }}
+                    className="min-h-[48px] rounded-2xl border border-sky-400/40 bg-sky-400/10 px-5 py-3 text-sm font-bold text-sky-200 hover:bg-sky-400/20"
+                  >
+                    Return to Lobby
+                  </button>
+                </>
               )}
               <button
                 type="button"
                 onClick={handleLeaveRoom}
                 className="min-h-[48px] rounded-2xl border border-blue-300/25 bg-[#0A1229] px-6 py-3 text-sm font-bold text-slate-200"
               >
-                Back to Arena
+                Leave Room
               </button>
             </div>
           </div>
@@ -2226,14 +2752,20 @@ function MultiplayerInner() {
           </section>
         ) : (
           <section className="min-w-0 rounded-3xl border border-amber-400/35 bg-[#0A1229]/95 p-4 sm:p-6 space-y-5 shadow-xl">
-            <div>
-              <h2 className="font-display text-xl font-extrabold text-white">
-                Online 1v1 Arena (Guest-Friendly)
-              </h2>
-              <p className="mt-1 text-xs text-slate-300">
-                No account required. Enter a display name to create a room code or
-                join quick match.
-              </p>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 className="font-display text-xl font-extrabold text-white">
+                  Online 1v1 Arena (Guest-Friendly)
+                </h2>
+                <p className="mt-1 text-xs text-slate-300">
+                  No account required. Choose a room mode, create a code, or quick match.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 text-xs font-extrabold text-amber-200">
+                <Award className="h-3.5 w-3.5 text-amber-300" />
+                Ranked: {rankedRecord.wins}W–{rankedRecord.losses}L
+                {rankedRecord.draws > 0 ? `–${rankedRecord.draws}D` : ""}
+              </span>
             </div>
 
             {!endpoints && (
@@ -2266,6 +2798,53 @@ function MultiplayerInner() {
                 className="min-h-[46px] w-full rounded-xl border border-blue-300/20 bg-[#071026] px-3.5 text-sm font-bold text-white"
               />
             </label>
+
+            <div className="space-y-2 rounded-2xl border border-blue-300/15 bg-[#071026]/80 p-3.5">
+              <span className="block text-[11px] font-extrabold uppercase tracking-wider text-amber-200">
+                Create Room Format
+              </span>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playClickSfx();
+                    setCreateRoomMode("standard");
+                  }}
+                  aria-pressed={createRoomMode === "standard"}
+                  className={`rounded-xl border p-2.5 text-left transition ${
+                    createRoomMode === "standard"
+                      ? "border-amber-400/70 bg-blue-900/55 text-white"
+                      : "border-blue-300/15 bg-[#0A1229] text-slate-300 hover:border-blue-300/35"
+                  }`}
+                >
+                  <p className="text-xs font-extrabold text-amber-200">Standard 1v1</p>
+                  <p className="mt-0.5 text-[11px] text-slate-300">
+                    9 rounds + Power Positions, Ascensions &amp; Disruptions.
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playClickSfx();
+                    setCreateRoomMode("ranked");
+                  }}
+                  aria-pressed={createRoomMode === "ranked"}
+                  className={`rounded-xl border p-2.5 text-left transition ${
+                    createRoomMode === "ranked"
+                      ? "border-amber-400/70 bg-blue-900/55 text-white"
+                      : "border-blue-300/15 bg-[#0A1229] text-slate-300 hover:border-blue-300/35"
+                  }`}
+                >
+                  <p className="text-xs font-extrabold text-amber-200 flex items-center gap-1">
+                    <Award className="h-3.5 w-3.5 text-amber-300" />
+                    Ranked Mode
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-300">
+                    Same 8 cards, 8 Core slots, 45s timer, pure placement score.
+                  </p>
+                </button>
+              </div>
+            </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <button
@@ -2339,11 +2918,17 @@ function MultiplayerInner() {
                   className="flex items-center justify-between rounded-xl border border-blue-300/15 bg-[#071026] px-3.5 py-2.5 text-xs"
                 >
                   <div>
-                    <p className="font-bold text-white">
-                      vs {h.opponentName}
+                    <p className="font-bold text-white flex items-center gap-1.5">
+                      <span>vs {h.opponentName}</span>
+                      {h.mode === "ranked" && (
+                        <span className="rounded bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-amber-200">
+                          Ranked
+                        </span>
+                      )}
                     </p>
                     <p className="text-[11px] text-slate-400">
-                      {h.date} • {h.myPower} vs {h.oppPower} Power
+                      {h.date} • {h.myPower} vs {h.oppPower}{" "}
+                      {h.mode === "ranked" ? "Pts" : "Power"}
                     </p>
                   </div>
                   <div className="text-right">

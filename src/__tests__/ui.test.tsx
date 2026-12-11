@@ -167,4 +167,43 @@ describe("UI flows", () => {
       screen.getByRole("heading", { name: "Leadership" })
     ).toBeInTheDocument();
   });
+
+  it("toggles all position weight breakdowns simultaneously and persists preference", () => {
+    const firstRender = render(
+      <DraftConfigProvider initialDataset={typedDataset}>
+        <MemoryRouter initialEntries={["/games/draft"]}>
+          <Routes>
+            <Route path="/games/draft" element={<SoloDraftPage />} />
+          </Routes>
+        </MemoryRouter>
+      </DraftConfigProvider>
+    );
+
+    const toggle = screen.getByRole("switch", { name: /Show all breakdowns/i });
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    expect(screen.getAllByRole("button", { name: /Position weights/i }).length).toBe(8);
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-checked", "true");
+    expect(screen.queryByRole("button", { name: /Position weights/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/80% Leadership • 10% IQ • 10% Power/i)).toBeInTheDocument();
+    expect(screen.getByText(/70% Defense • 25% Power • 5% Leadership/i)).toBeInTheDocument();
+    expect(window.localStorage.getItem("animaestro.show-all-breakdowns.v1")).toBe("true");
+    firstRender.unmount();
+
+    // Fresh mount (simulating refresh) restores persisted toggle state ON
+    render(
+      <DraftConfigProvider initialDataset={typedDataset}>
+        <MemoryRouter initialEntries={["/games/draft"]}>
+          <Routes>
+            <Route path="/games/draft" element={<SoloDraftPage />} />
+          </Routes>
+        </MemoryRouter>
+      </DraftConfigProvider>
+    );
+    expect(
+      screen.getByRole("switch", { name: /Show all breakdowns/i })
+    ).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByText(/80% IQ • 15% Leadership • 5% Utility/i)).toBeInTheDocument();
+  });
 });
